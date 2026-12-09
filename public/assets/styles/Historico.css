@@ -2,28 +2,28 @@
 *{margin:0;padding:0;box-sizing:border-box}
 :root{
   /* Sidebar / acentos */
-  --sb-bg:#632B5F;
+  --sb-bg:#1C64B0;
   --sb-text:#FFFFFF;
   --sb-active:#E5F7EC;
-  --sb-hover:#F1E9F5;
+  --sb-hover:#EDF4FC;
 
   --sidebar-open:252px;
   --sidebar-closed:62px;
   --tr:.25s cubic-bezier(.4,0,.2,1);
 
   /* Fundo — lavanda muito clara */
-  --bg:#F7F4F9;
+  --bg:#F8F9FA;
 
   /* Cards */
   --surface:#FFFFFF;
 
   /* Bordas — lavanda */
-  --border:#E8DCEE;
-  --border-strong:#C5A5D2;
+  --border:#E4E7EB;
+  --border-strong:#CBD2D9;
 
   /* Textos */
-  --text-primary:#632B5F;
-  --text-secondary:#8A5E90;
+  --text-primary:#1C64B0;
+  --text-secondary:#4A5562;
   --text-muted:#777777;
 
   /* Status — menta pastel */
@@ -38,12 +38,12 @@
   --blue:#4CA2A3;
   --blue-light:#E3F1F1;
 
-  --gray-800:#3B2E3F;
+  --gray-800:#1E2933;
 }
-body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text-primary);display:flex;height:100vh;overflow:hidden}
+body{font-family:'Onest',sans-serif;background:var(--bg);color:var(--text-primary);display:flex;height:100vh;overflow:hidden}
 
 /* ━━━ SIDEBAR ━━━ */
-.sidebar{width:var(--sidebar-open);min-width:var(--sidebar-open);height:100vh;background:#fff;display:flex;flex-direction:column;transition:width var(--tr),min-width var(--tr);position:relative;z-index:100;overflow:hidden;box-shadow:2px 0 14px rgba(99,43,95,.07);border-right:1px solid var(--border);flex-shrink:0}
+.sidebar{width:var(--sidebar-open);min-width:var(--sidebar-open);height:100vh;background:#fff;display:flex;flex-direction:column;transition:width var(--tr),min-width var(--tr);position:relative;z-index:100;overflow:hidden;box-shadow:2px 0 14px rgba(30,41,51,.07);border-right:1px solid var(--border);flex-shrink:0}
 .sidebar.closed{width:var(--sidebar-closed);min-width:var(--sidebar-closed)}
 
 /* Alinhamento milimétrico de 60px com a topbar */
@@ -87,7 +87,7 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
 
 /* ━━━ FILTROS ━━━ */
 .filtros{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
-.filtros select{padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);font-size:13px;color:var(--text-primary);cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:border-color .18s}
+.filtros select{padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);font-size:13px;color:var(--text-primary);cursor:pointer;font-family:'Onest',sans-serif;transition:border-color .18s}
 .filtros select:focus{outline:none;border-color:var(--border-strong)}
 
 /* ━━━ CARDS ━━━ */

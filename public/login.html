@@ -5,9 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Centro Odontológico Claudia Alvarenga</title>
 
-    <link rel="shortcut icon" type="image/png" href="assets/images/logo-simbolo.png">
+    <link rel="shortcut icon" type="image/png" href="assets/images/logo-dente.svg">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="assets/styles/brand.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles/brand.css">
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -16,7 +17,7 @@
         *{margin:0;padding:0;box-sizing:border-box}
         html,body{
             height:100%;
-            font-family:'Plus Jakarta Sans',sans-serif;
+            font-family:'Onest',sans-serif;
             background:var(--c-surface);
             display:flex;
             justify-content:center;
@@ -61,16 +62,16 @@
             border-radius:10px;
             padding:13px 15px;
             font-size:14px;
-            font-family:'Plus Jakarta Sans',sans-serif;
+            font-family:'Onest',sans-serif;
             color:var(--c-ink);
             background:var(--c-surface);
             transition:border-color .18s, box-shadow .18s;
         }
-        .login-field input::placeholder{ color:#A99FB0; }
+        .login-field input::placeholder{ color:#8A939E; }
         .login-field input:focus{
             outline:none;
             border-color:var(--c-purple-2);
-            box-shadow:0 0 0 3px rgba(163,102,172,.16);
+            box-shadow:0 0 0 3px rgba(28,100,176,.16);
         }
 
         .login-btn{
@@ -81,7 +82,7 @@
             border-radius:10px;
             padding:13px;
             margin-top:6px;
-            font-family:'Plus Jakarta Sans',sans-serif;
+            font-family:'Onest',sans-serif;
             font-size:14.5px;
             font-weight:700;
             cursor:pointer;
@@ -106,15 +107,16 @@
             z-index:2;
         }
     </style>
+  <link rel="stylesheet" href="assets/styles/theme.css">
 </head>
 
-<body>
+<body class="login-page">
     <div class="brand-watermark"></div>
     <div class="brand-watermark top-left"></div>
 
     <div class="login-card">
         <a class="brand-logo lg" href="#" onclick="return false;">
-            <img class="brand-mark" src="assets/images/logo-simbolo.png" alt="Centro Odontológico Claudia Alvarenga">
+            <img class="brand-mark" src="assets/images/logo-dente.svg" alt="Centro Odontológico Claudia Alvarenga">
             <span class="brand-text">
                 <span class="brand-line1">Centro Odontológico</span>
                 <span class="brand-line2">Claudia Alvarenga</span>
@@ -153,7 +155,7 @@
                 const password = $("#password").val();
 
                 if (!username || !password) {
-                    Swal.fire({ icon: 'warning', title: 'Atenção!', text: 'Preencha todos os campos.', confirmButtonColor: '#632B5F' });
+                    Swal.fire({ icon: 'warning', title: 'Atenção!', text: 'Preencha todos os campos.', confirmButtonColor: '#1C64B0' });
                     return;
                 }
 
@@ -165,7 +167,7 @@
                     Swal.fire({ icon: 'success', title: 'Login bem-sucedido!', text: 'Redirecionando...', showConfirmButton: false, timer: 1200 })
                         .then(() => { window.location.href = "Dashboard.html"; });
                 } catch (e) {
-                    Swal.fire({ icon: 'error', title: 'Erro!', text: e.message, confirmButtonColor: '#632B5F' });
+                    Swal.fire({ icon: 'error', title: 'Erro!', text: e.message, confirmButtonColor: '#1C64B0' });
                 } finally {
                     btn.prop('disabled', false);
                 }
@@ -177,7 +179,7 @@
                     icon: "info",
                     title: "Recuperar senha",
                     text: "A senha do sistema é definida pelo responsável técnico no servidor. Peça a ele para redefini-la.",
-                    confirmButtonColor: "#632B5F"
+                    confirmButtonColor: "#1C64B0"
                 });
             });
         });

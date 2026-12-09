@@ -1,0 +1,184 @@
+/* ════════════════════════════════════════════════════════════════════════
+   THEME.CSS — Nova identidade visual · Centro Odontológico Claudia Alvarenga
+   Carregado por último em todas as telas; sobrescreve os tokens antigos.
+     • Fundo branco / off-white, cinza-claro para separações.
+     • Azul clínico como cor principal (botões, item ativo, foco, links).
+     • Verde-menta só para estados confirmados/sucesso.
+     • Vermelho e âmbar só para alertas e pendências.
+   Tipografia: Onest (interface) + Fraunces (títulos de página e saudação).
+   Logo: dente genérico (assets/images/logo-dente.svg).
+   ════════════════════════════════════════════════════════════════════════ */
+
+:root{
+  /* ── Paleta base ── */
+  --t-blue:#1C64B0;       /* cor principal (AA sobre branco) */
+  --t-blue-700:#154E8A;   /* hover */
+  --t-blue-50:#EDF4FC;    /* seleção / item ativo */
+  --t-blue-100:#D3E3F5;
+  --t-mint:#1F8A5F;       /* texto de sucesso */
+  --t-mint-50:#E3F6EC;
+  --t-mint-line:#B7E4CB;
+  --t-ink:#1E2933;        /* texto principal */
+  --t-ink-2:#4A5562;      /* texto secundário */
+  --t-muted:#6B7480;      /* texto auxiliar */
+  --t-bg:#F8F9FA;         /* fundo off-white */
+  --t-surface:#FFFFFF;
+  --t-surface-2:#FAFBFC;
+  --t-line:#E4E7EB;       /* separações */
+  --t-line-strong:#CBD2D9;
+
+  --t-bad:#C0392B;  --t-bad-50:#FDECEA;  --t-bad-line:#F5C2BC;   /* alerta */
+  --t-warn:#9A5B00; --t-warn-50:#FFF4DE; --t-warn-line:#F6D9A0; /* pendência */
+
+  --t-display:'Fraunces',Georgia,serif;
+  --t-sans:'Onest',system-ui,sans-serif;
+
+  /* ── Mapeamento para os tokens antigos (brand.css) ── */
+  --c-purple:var(--t-blue);
+  --c-purple-deep:var(--t-blue-700);
+  --c-purple-2:var(--t-blue);
+  --c-teal:var(--t-blue);
+  --c-teal-deep:var(--t-blue-700);
+  --c-lavender:var(--t-line-strong);
+  --c-lavender-soft:var(--t-blue-50);
+  --c-lavender-border:var(--t-line);
+  --c-mint:#7DD8A8;
+  --c-mint-soft:var(--t-mint-50);
+  --c-mint-border:var(--t-mint-line);
+  --c-mint-deep:var(--t-mint);
+  --c-coral:#F19A8E;
+  --c-coral-soft:var(--t-bad-50);
+  --c-coral-border:var(--t-bad-line);
+  --c-coral-deep:var(--t-bad);
+  --c-cream-soft:var(--t-warn-50);
+  --c-cream-border:var(--t-warn-line);
+  --c-gray:var(--t-muted);
+  --c-ink:var(--t-ink);
+  --c-page:var(--t-bg);
+  --c-surface:var(--t-surface);
+  --c-border:var(--t-line);
+  --c-border-strong:var(--t-line-strong);
+  --shadow-soft:0 12px 32px rgba(30,41,51,.08);
+  --shadow-card:0 1px 2px rgba(30,41,51,.05);
+
+  /* ── prontuario.css / Historico.css / Dashboard ── */
+  --sb-bg:var(--t-blue);
+  --sb-hover:#F1F3F5;
+  --sb-active:var(--t-blue-50);
+  --bg:var(--t-bg);
+  --surface:var(--t-surface);
+  --surface-2:var(--t-surface-2);
+  --border:var(--t-line);
+  --border-strong:var(--t-line-strong);
+  --text-primary:var(--t-ink);
+  --text-secondary:var(--t-ink-2);
+  --text-muted:var(--t-muted);
+  --green:var(--t-mint);  --green-light:var(--t-mint-50);
+  --red:var(--t-bad);     --red-light:var(--t-bad-50);
+  --blue:var(--t-blue);   --blue-light:var(--t-blue-50);
+  --primary:var(--t-blue);
+  --primary-dark:var(--t-ink);
+  --primary-light:var(--t-blue-50);
+  --accent:var(--t-blue);
+
+  /* ── marcacao.css ── */
+  --rose:var(--t-blue);
+  --rose-mid:#5B93D1;
+  --rose-light:var(--t-blue-50);
+  --rose-pale:var(--t-surface-2);
+  --rose-hover:var(--t-blue-700);
+  --rose-border:var(--t-line);
+  --rose-soft:var(--t-blue-100);
+  --gray-50:var(--t-surface-2);
+  --gray-100:#F1F3F5;
+  --gray-200:var(--t-line);
+  --gray-400:#8A939E;
+  --gray-600:var(--t-ink-2);
+  --gray-800:var(--t-ink);
+  --green-mid:var(--t-mint);
+  --amber:var(--t-warn); --amber-light:var(--t-warn-50);
+  --lavender:var(--t-line-strong);
+  --mint:#7DD8A8;
+  --coral:#F19A8E;
+}
+
+/* ════════ BASE ════════ */
+body{ font-family:var(--t-sans); background:var(--t-bg); color:var(--t-ink); -webkit-font-smoothing:antialiased; }
+button,input,select,textarea{ font-family:var(--t-sans); }
+:focus-visible{ outline:2px solid var(--t-blue); outline-offset:2px; }
+h1,h2,h3,h4{ color:var(--t-ink); }
+a{ color:var(--t-blue); }
+
+/* Marca d'água antiga (espiral) sai */
+.brand-watermark{ display:none; }
+
+/* ════════ LOGO ════════ */
+.brand-logo .brand-mark{ border-radius:10px; }
+.brand-logo .brand-line1{ color:var(--t-muted); font-weight:500; }
+.brand-logo .brand-line2{
+  color:var(--t-ink); font-family:var(--t-display); font-weight:600; letter-spacing:-.1px;
+}
+
+/* ════════ MENU LATERAL ════════ */
+.sidebar{ background:var(--t-surface); border-right:1px solid var(--t-line); box-shadow:none; }
+.sidebar .sb-top{ border-bottom:1px solid var(--t-line); }
+.sidebar .sb-bottom{ border-top:1px solid var(--t-line); }
+.sidebar .sb-toggle{ background:#F1F3F5; color:var(--t-ink-2); }
+.sidebar .sb-toggle:hover{ background:var(--t-line); color:var(--t-ink); }
+.sidebar .nav-item{ color:var(--t-ink-2); border:none; position:relative; }
+.sidebar .nav-item:hover{ background:#F1F3F5; color:var(--t-ink); }
+.sidebar .nav-item.active{
+  background:var(--t-blue-50); color:var(--t-blue); font-weight:600; border:none;
+}
+.sidebar .nav-item.active::before{
+  content:''; position:absolute; left:0; top:9px; bottom:9px;
+  width:3px; border-radius:0 3px 3px 0; background:var(--t-blue);
+}
+.sidebar .nav-label{ font-size:13.5px; font-weight:500; }
+.sidebar .nav-item.active .nav-label{ font-weight:600; }
+
+/* ════════ BARRA SUPERIOR ════════ */
+.topbar{ background:var(--t-surface); border-bottom:1px solid var(--t-line); }
+.topbar-title{
+  font-family:var(--t-display); font-weight:600; font-size:21px;
+  letter-spacing:-.2px; color:var(--t-ink);
+}
+
+/* ════════ BOTÕES ════════ */
+.btn-primary,.login-btn,.uz-btn,.hero-btn.save{ background:var(--t-blue); color:#fff; border-radius:8px; }
+.btn-primary:hover,.login-btn:hover,.uz-btn:hover,.hero-btn.save:hover{ background:var(--t-blue-700); }
+.btn-outline,.add-btn{ background:var(--t-surface); color:var(--t-ink); border-color:var(--t-line); border-radius:8px; }
+.btn-outline:hover,.add-btn:hover{ background:var(--t-blue-50); color:var(--t-blue-700); border-color:var(--t-blue-100); }
+.fbtn:hover{ background:var(--t-blue); border-color:var(--t-blue); color:#fff; }
+.btn-danger,.fbtn.del{ border-color:var(--t-bad-line); }
+
+/* ════════ CAMPOS ════════ */
+input:focus,select:focus,textarea:focus{
+  border-color:var(--t-blue) !important;
+  box-shadow:0 0 0 3px rgba(28,100,176,.14) !important;
+  outline:none;
+}
+
+/* ════════ DASHBOARD ════════ */
+.kpi-card,.chart-container{ border-width:1px; box-shadow:var(--shadow-card); }
+.kpi-card:hover{ transform:none; border-color:var(--t-line-strong); box-shadow:var(--shadow-soft); }
+.kpi-value{ color:var(--t-ink); font-family:var(--t-display); font-weight:600; letter-spacing:-.5px; }
+#greeting-text{
+  font-family:var(--t-display) !important; font-weight:500 !important;
+  font-size:30px !important; color:var(--t-ink) !important; letter-spacing:-.6px !important;
+}
+
+/* ════════ RODAPÉ ════════ */
+.brand-footer{ color:var(--t-muted); font-weight:500; }
+
+/* ════════ LOGIN ════════ */
+html:has(body.login-page),body.login-page{ background:var(--t-bg); }
+body.login-page .login-card{ border:1px solid var(--t-line); box-shadow:var(--shadow-soft); }
+body.login-page .login-welcome{ color:var(--t-ink-2); font-weight:500; font-size:15px; }
+body.login-page .brand-logo.lg .brand-mark{ width:56px; height:56px; border-radius:14px; }
+body.login-page .brand-logo.lg .brand-line2{ font-size:26px; }
+body.login-page .forgot-password a{ color:var(--t-blue); }
+
+@media (prefers-reduced-motion:reduce){
+  *{ transition:none !important; animation:none !important; }
+}
