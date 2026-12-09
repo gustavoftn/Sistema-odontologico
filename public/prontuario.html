@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pacientes e Prontuários</title>
+  <link rel="icon" href="assets/images/logo-simbolo.png">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles/brand.css">
+  <style>
+    @import url('./assets/styles/prontuario.css');
+    .list-tools{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+    .list-tools .search-wrap{flex:1;min-width:240px;margin-bottom:0}
+    .list-tools select{border:1.5px solid var(--border,#e5e5e5);border-radius:10px;padding:10px 12px;font-family:inherit;font-size:13px;background:#fff}
+    .p-card.inativo{opacity:.6}
+    .tag-inativo{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:10px;background:#eee;color:#666;font-size:10.5px;font-weight:700;vertical-align:middle}
+    .ev-meta{font-size:12px;color:var(--gray-400,#888);margin-top:6px}
+    .ev-desc{font-size:14px;color:var(--gray-800,#333);white-space:pre-wrap;line-height:1.55}
+    .cons-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--border,#eee);border-radius:10px;margin-bottom:8px;background:#fff}
+    .cons-row small{color:var(--gray-400,#888)}
+    .hint{font-size:12px;color:var(--gray-400,#888);margin-top:4px}
+  </style>
+</head>
+
+<body>
+  <div class="brand-watermark"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-top">
+      <div class="sb-brand brand-logo">
+        <img class="brand-mark" src="assets/images/logo-simbolo.png" alt="Centro Odontológico Claudia Alvarenga">
+        <span class="brand-text">
+          <span class="brand-line1">Centro Odontológico</span>
+          <span class="brand-line2">Claudia Alvarenga</span>
+        </span>
+      </div>
+      <button class="sb-toggle" onclick="toggleSidebar()" title="Recolher">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+    <nav class="sb-nav">
+      <a class="nav-item" href="Dashboard.html" title="Dashboard">
+        <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg></span>
+        <span class="nav-label">Dashboard</span>
+      </a>
+      <a class="nav-item" href="Marcacao.html" title="Consultas">
+        <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+        <span class="nav-label">Consultas</span>
+      </a>
+      <a class="nav-item active" href="prontuario.html" title="Prontuários">
+        <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>
+        <span class="nav-label">Prontuários</span>
+      </a>
+      <a class="nav-item" href="Historico.html" title="Histórico">
+        <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg></span>
+        <span class="nav-label">Histórico</span>
+      </a>
+      <a class="nav-item" href="Relatorios.html" title="Relatórios">
+        <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
+        <span class="nav-label">Relatórios</span>
+      </a>
+    </nav>
+    <div class="sb-bottom">
+      <a class="nav-item" href="login.html" onclick="doLogout(event)" title="Sair">
+        <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16,17 21,12 16,7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>
+        <span class="nav-label">Sair</span>
+      </a>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="topbar">
+      <span class="topbar-title" id="pageTitle">Pacientes e Prontuários</span>
+      <div class="topbar-actions">
+        <button class="btn-primary" id="btnNew" onclick="abrirNovoPaciente()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Novo Paciente
+        </button>
+      </div>
+    </div>
+    <div class="content">
+
+      <!-- LISTA -->
+      <div id="listView">
+        <div class="list-tools">
+          <div class="search-wrap">
+            <span class="search-ico"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg></span>
+            <input class="search-inp" type="text" id="searchInp" placeholder="Buscar por nome ou CPF..." oninput="aoBuscar()">
+          </div>
+          <select id="filtroAtivo" onchange="carregarLista()" title="Situação do paciente">
+            <option value="true">Ativos</option>
+            <option value="false">Inativos</option>
+            <option value="todos">Todos</option>
+          </select>
+        </div>
+        <div class="az-strip">
+          <div class="az-row" id="azRow"></div>
+        </div>
+        <div id="patientList"></div>
+      </div>
+
+      <!-- DETALHE -->
+      <div id="detailView">
+        <div class="d-hero" id="dHero"></div>
+        <div class="pront-tabs" id="prontTabs">
+          <button class="pt-tab active" data-tab="dados" onclick="trocarAba('dados')">Dados do Paciente</button>
+          <button class="pt-tab" data-tab="evol" onclick="trocarAba('evol')">Evolução Clínica</button>
+          <button class="pt-tab" data-tab="cons" onclick="trocarAba('cons')">Consultas</button>
+        </div>
+        <div id="tab-dados" class="tab-pane on"></div>
+        <div id="tab-evol" class="tab-pane"></div>
+        <div id="tab-cons" class="tab-pane"></div>
+      </div>
+
+      <footer class="brand-footer">© 2026 Centro Odontológico Claudia Alvarenga. Todos os direitos reservados.</footer>
+    </div>
+  </main>
+
+  <!-- Paciente (novo / editar) -->
+  <div class="modal-ov off" id="mPac">
+    <div class="modal-box narrow" style="max-width:520px">
+      <div class="mhead"><span class="mtitle" id="mPacTitulo">Novo Paciente</span><button class="mclose" onclick="closeModal('mPac')">&#10005;</button></div>
+      <div class="mform">
+        <div class="mfg"><label>Nome Completo *</label><input type="text" id="pc-nome" maxlength="120" placeholder="Nome completo"></div>
+        <div class="m2grid">
+          <div class="mfg"><label>CPF</label><input type="text" id="pc-cpf" placeholder="000.000.000-00" oninput="maskCPF(this)"></div>
+          <div class="mfg"><label>Data de Nascimento</label><input type="date" id="pc-nasc"></div>
+          <div class="mfg"><label>Telefone</label><input type="text" id="pc-tel" placeholder="(00) 00000-0000" oninput="maskTel(this)"></div>
+        </div>
+        <p class="hint" id="mPacDica">O prontuário do paciente é aberto automaticamente no cadastro.</p>
+      </div>
+      <div class="mfooter">
+        <button class="btn-primary" id="btnSalvarPac" onclick="salvarPaciente()">Salvar</button>
+        <button class="btn-outline" onclick="closeModal('mPac')">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nova evolução -->
+  <div class="modal-ov off" id="mEv">
+    <div class="modal-box">
+      <div class="mhead"><span class="mtitle">Registrar Evolução</span><button class="mclose" onclick="closeModal('mEv')">&#10005;</button></div>
+      <div class="mform">
+        <div class="m2grid">
+          <div class="mfg"><label>Profissional *</label><select id="ev-prof"></select></div>
+          <div class="mfg"><label>Consulta (opcional)</label><select id="ev-cons"></select></div>
+        </div>
+        <p class="hint">Só aparecem consultas já realizadas deste paciente.</p>
+        <div class="mfg"><label>Descrição *</label><textarea id="ev-desc" rows="6" maxlength="2000" placeholder="Procedimentos realizados, materiais, intercorrências, orientações..."></textarea></div>
+      </div>
+      <div class="mfooter">
+        <button class="btn-primary" id="btnSalvarEv" onclick="salvarEvolucao()">Salvar Evolução</button>
+        <button class="btn-outline" onclick="closeModal('mEv')">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Excluir definitivamente -->
+  <div class="modal-ov off" id="mDel">
+    <div class="modal-box narrow">
+      <div class="mhead"><span class="mtitle">Excluir Paciente</span><button class="mclose" onclick="closeModal('mDel')">&#10005;</button></div>
+      <p style="font-size:14px;color:var(--gray-600);line-height:1.6;margin-bottom:6px">Excluir definitivamente</p>
+      <p style="font-size:16px;font-weight:800;color:var(--gray-800);margin-bottom:12px" id="delNome"></p>
+      <p style="font-size:13px;color:var(--gray-600);margin-bottom:6px">Serão apagados também <b>todas as consultas, o prontuário e as evoluções</b> deste paciente. Esta ação não pode ser desfeita.</p>
+      <p style="font-size:13px;color:var(--gray-400)">Se o paciente só deixou de frequentar a clínica, prefira <b>Inativar</b>.</p>
+      <div class="mfooter">
+        <button class="btn-danger" id="btnConfirmDel" onclick="excluirDefinitivo()" style="background:#C0392B;color:#fff;border-color:#C0392B">Sim, excluir tudo</button>
+        <button class="btn-outline" onclick="closeModal('mDel')">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="assets/scripts/api.js"></script>
+  <script src="assets/scripts/helpers.js"></script>
+  <script src="assets/scripts/prontuarios.js"></script>
+</body>
+
+</html>

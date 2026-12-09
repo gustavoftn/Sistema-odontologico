@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard</title>
+  <link rel="icon" href="assets/images/logo-simbolo.png">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles/brand.css">
+  <style>
+    @import url('./assets/styles/prontuario.css'); /* reutilizando seu CSS */
+
+    :root {
+      --primary: #A366AC;
+      --primary-dark: #632B5F;
+      --accent: #4CA2A3;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      transition: all 0.2s;
+    }
+    .kpi-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+      border-color: var(--accent);
+    }
+    .kpi-value {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin: 8px 0;
+    }
+    .kpi-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .chart-container {
+      width: 100%;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .recent-patient {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      transition: all 0.2s;
+    }
+    .recent-patient:hover {
+      background: var(--surface-2);
+    }
+  </style>
+</head>
+<body>
+  <div class="brand-watermark"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-top">
+      <div class="sb-brand brand-logo">
+        <img class="brand-mark" src="assets/images/logo-simbolo.png" alt="Centro Odontológico Claudia Alvarenga">
+        <span class="brand-text">
+          <span class="brand-line1">Centro Odontológico</span>
+          <span class="brand-line2">Claudia Alvarenga</span>
+        </span>
+      </div>
+      <button class="sb-toggle" onclick="toggleSidebar()" title="Recolher">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+    <nav class="sb-nav">
+      <a class="nav-item active" href="Dashboard.html" title="Dashboard">
+        <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg></span>
+        <span class="nav-label">Dashboard</span>
+      </a>
+      <a class="nav-item" href="Marcacao.html" title="Consultas">
+        <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+        <span class="nav-label">Consultas</span>
+      </a>
+      <a class="nav-item" href="prontuario.html" title="Prontuários">
+        <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>
+        <span class="nav-label">Prontuários</span>
+      </a>
+      <a class="nav-item" href="Historico.html" title="Histórico">
+        <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg></span>
+        <span class="nav-label">Histórico</span>
+      </a>
+      <a class="nav-item" href="Relatorios.html" title="Relatórios">
+        <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
+        <span class="nav-label">Relatórios</span>
+      </a>
+    </nav>
+    <div class="sb-bottom">
+      <a class="nav-item" href="login.html" onclick="doLogout(event)" title="Sair">
+        <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16,17 21,12 16,7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>
+        <span class="nav-label">Sair</span>
+      </a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <span class="topbar-title">Dashboard</span>
+      <div class="topbar-actions"></div>
+    </div>
+
+    <div class="content">
+      <!-- Saudação -->
+      <div id="greeting-section" style="margin-bottom: 22px;">
+        <div id="greeting-text" style="
+          font-size: 24px;
+          font-weight: 800;
+          color: var(--primary-dark, #662D6F);
+          letter-spacing: -0.4px;
+          line-height: 1.2;
+        "></div>
+        <div id="greeting-sub" style="
+          font-size: 13px;
+          color: var(--text-muted);
+          font-weight: 500;
+          margin-top: 4px;
+        "></div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-bottom: 28px;" id="kpi-container">
+        <!-- Preenchido via JavaScript -->
+      </div>
+
+      <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+
+        <div class="chart-container">
+          <h3 style="margin-bottom:16px;">Próximas Consultas</h3>
+          <div id="next-appointments">
+            
+          </div>
+        </div>
+      </div>
+
+      <!-- Pacientes Recentes -->
+      <div style="margin-top:28px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <h3>Pacientes Recentes</h3>
+          <a href="prontuario.html" style="color:var(--primary); font-weight:600;">Ver todos →</a>
+        </div>
+        <div id="recent-patients" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:12px;">
+          <!-- Preenchido via JS -->
+        </div>
+      </div>
+
+      <footer class="brand-footer">© 2026 Centro Odontológico Claudia Alvarenga. Todos os direitos reservados.</footer>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="assets/scripts/api.js"></script>
+  <script src="assets/scripts/helpers.js"></script>
+  <script src="assets/scripts/dashboard.js"></script>
+</body>
+</html>

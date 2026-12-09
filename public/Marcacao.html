@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Consultas</title>
+  <link rel="icon" href="assets/images/logo-simbolo.png">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles/brand.css">
+  <style>
+    @import url('./assets/styles/marcacao.css');
+    .filtros-agenda{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .filtros-agenda input,.filtros-agenda select{border:1.5px solid var(--rose-border);border-radius:8px;padding:7px 11px;font-size:13px;font-family:'Plus Jakarta Sans',sans-serif;color:var(--gray-800);background:var(--rose-pale)}
+    .filtros-agenda label{font-size:12.5px;color:var(--gray-600);display:flex;gap:6px;align-items:center;cursor:pointer}
+    .appt-card.cancelada{opacity:.55}
+    .appt-acts{display:flex;gap:6px;align-items:center;flex-shrink:0}
+    .mini-btn{border:1.5px solid var(--gray-200);background:#fff;border-radius:7px;padding:6px 10px;font-size:11.5px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--gray-800)}
+    .mini-btn:hover{border-color:var(--rose-border);color:var(--rose)}
+    .mini-btn.red{color:#C0392B}
+    .mini-btn.red:hover{background:var(--red-light);border-color:#F5B7AC}
+    .sug-box{position:absolute;left:0;right:0;top:100%;z-index:50;background:#fff;border:1.5px solid var(--rose-border);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);max-height:260px;overflow-y:auto;display:none}
+    .sug-item{padding:10px 14px;cursor:pointer;border-bottom:1px solid #f3f3f3}
+    .sug-item:hover{background:var(--rose-light)}
+    .sug-item small{display:block;color:var(--gray-400);font-size:11px}
+    .pac-escolhido{display:flex;align-items:center;gap:12px;background:var(--green-light,#ECFDF5);border:1.5px solid #BEEACF;border-radius:12px;padding:12px 16px}
+    .pac-escolhido b{font-size:14px}
+    .pac-escolhido small{display:block;color:var(--gray-600);font-size:12px}
+    .modo-btns{display:flex;gap:10px;margin-bottom:14px}
+    .aviso{border-radius:10px;padding:12px 16px;font-size:13px;font-weight:600;margin-top:8px}
+    .aviso.ok{background:var(--green-light,#ECFDF5);border:1.5px solid #BEEACF;color:var(--green,#1F8A5B)}
+    .aviso.erro{background:var(--red-light,#FDE8E4);border:1.5px solid #FFCBBE;color:var(--red,#C0392B)}
+    .slot-btn:disabled.passado{opacity:.4;cursor:not-allowed}
+  </style>
+</head>
+<body>
+
+  <div class="brand-watermark"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-top">
+      <div class="sb-brand brand-logo">
+        <img class="brand-mark" src="assets/images/logo-simbolo.png" alt="Centro Odontológico Claudia Alvarenga">
+        <span class="brand-text">
+          <span class="brand-line1">Centro Odontológico</span>
+          <span class="brand-line2">Claudia Alvarenga</span>
+        </span>
+      </div>
+      <button class="sb-toggle" onclick="toggleSidebar()" title="Recolher">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+    <nav class="sb-nav">
+      <a class="nav-item" href="Dashboard.html" title="Dashboard">
+        <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg></span>
+        <span class="nav-label">Dashboard</span>
+      </a>
+      <a class="nav-item active" href="Marcacao.html" title="Consultas">
+        <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+        <span class="nav-label">Consultas</span>
+      </a>
+      <a class="nav-item" href="prontuario.html" title="Prontuários">
+        <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>
+        <span class="nav-label">Prontuários</span>
+      </a>
+      <a class="nav-item" href="Historico.html" title="Histórico">
+        <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg></span>
+        <span class="nav-label">Histórico</span>
+      </a>
+      <a class="nav-item" href="Relatorios.html" title="Relatórios">
+        <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
+        <span class="nav-label">Relatórios</span>
+      </a>
+    </nav>
+    <div class="sb-bottom">
+      <a class="nav-item" href="login.html" onclick="doLogout(event)" title="Sair">
+        <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16,17 21,12 16,7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>
+        <span class="nav-label">Sair</span>
+      </a>
+    </div>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="topbar">
+      <span class="topbar-title" id="pageTitle">Consultas</span>
+      <div class="topbar-actions">
+        <button class="btn-outline" onclick="trocarVisao('lista')" id="btnList">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          Ver Agenda
+        </button>
+        <button class="btn-primary" onclick="trocarVisao('nova')" id="btnNew">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Marcar Consulta
+        </button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ━━━ AGENDA ━━━ -->
+      <div id="listView">
+        <div class="fsect">
+          <div class="section-header">
+            <div class="fsect-title" style="margin-bottom:0;padding-bottom:0;border-bottom:none">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Agenda
+            </div>
+            <div class="filtros-agenda">
+              <input type="month" id="filtroMes" onchange="carregarAgenda()" title="Mês">
+              <select id="filtroProf" onchange="carregarAgenda()" title="Profissional"><option value="">Todos os profissionais</option></select>
+              <label><input type="checkbox" id="filtroCanceladas" onchange="carregarAgenda()"> Mostrar canceladas</label>
+            </div>
+          </div>
+        </div>
+        <div id="agendaList"></div>
+      </div>
+
+      <!-- ━━━ MARCAR CONSULTA ━━━ -->
+      <div id="newView" style="display:none">
+        <h1 class="page-heading">Marcar Nova Consulta</h1>
+
+        <div class="steps-bar">
+          <div class="step-item active" id="step1"><div class="step-num">1</div><div class="step-lbl">Paciente</div></div>
+          <div class="step-line" id="line1"></div>
+          <div class="step-item" id="step2"><div class="step-num">2</div><div class="step-lbl">Data &amp; Horário</div></div>
+        </div>
+
+        <!-- PASSO 1: PACIENTE -->
+        <div id="pane1">
+          <div class="fsect">
+            <div class="fsect-title">Paciente</div>
+            <div class="modo-btns">
+              <button type="button" id="btnModoExistente" class="btn-primary" onclick="modoPaciente('existente')">Paciente cadastrado</button>
+              <button type="button" id="btnModoNovo" class="btn-outline" onclick="modoPaciente('novo')">Paciente novo</button>
+            </div>
+
+            <div id="boxExistente">
+              <div class="fg" style="position:relative">
+                <label>Buscar por nome ou CPF</label>
+                <input type="text" id="buscaPac" placeholder="Digite pelo menos 2 letras..." autocomplete="off" oninput="buscarPaciente()">
+                <div class="sug-box" id="sugBox"></div>
+              </div>
+              <div id="pacEscolhido" style="margin-top:12px"></div>
+            </div>
+
+            <div id="boxNovo" style="display:none">
+              <div class="fgrid">
+                <div class="fg fw"><label>Nome Completo *</label><input type="text" id="np-nome" maxlength="120" placeholder="Nome completo do paciente"></div>
+                <div class="fg"><label>CPF</label><input type="text" id="np-cpf" placeholder="000.000.000-00" oninput="maskCPF(this)"></div>
+                <div class="fg"><label>Data de Nascimento</label><input type="date" id="np-nasc"></div>
+                <div class="fg"><label>Telefone</label><input type="text" id="np-tel" placeholder="(00) 00000-0000" oninput="maskTel(this)"></div>
+              </div>
+              <p style="font-size:12px;color:var(--gray-400);margin-top:8px">O paciente e o prontuário dele são criados ao confirmar a consulta.</p>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:10px">
+            <button class="btn-outline" onclick="trocarVisao('lista')">Cancelar</button>
+            <button class="btn-primary" onclick="irPasso(2)">Próximo: Data &amp; Horário</button>
+          </div>
+        </div>
+
+        <!-- PASSO 2: DATA E HORÁRIO -->
+        <div id="pane2" style="display:none">
+          <div class="fsect">
+            <div class="fsect-title">Atendimento</div>
+            <div class="fgrid">
+              <div class="fg"><label>Profissional *</label><select id="s-prof" onchange="aoMudarProfissional()"></select></div>
+              <div class="fg"><label>Duração</label>
+                <select id="s-dur" onchange="renderHorarios()">
+                  <option value="30">30 minutos</option>
+                  <option value="45">45 minutos</option>
+                  <option value="60" selected>1 hora</option>
+                  <option value="90">1h 30min</option>
+                  <option value="120">2 horas</option>
+                </select>
+              </div>
+              <div class="fg fw"><label>Motivo</label>
+                <select id="s-motivo">
+                  <option value="">Selecionar</option>
+                  <option>Consulta Inicial / Avaliação</option>
+                  <option>Retorno</option>
+                  <option>Urgência / Emergência</option>
+                  <option>Profilaxia / Limpeza</option>
+                  <option>Restauração</option>
+                  <option>Extração</option>
+                  <option>Endodontia / Canal</option>
+                  <option>Ortodontia</option>
+                  <option>Periodontia</option>
+                  <option>Implante</option>
+                  <option>Estética / Clareamento</option>
+                  <option>Prótese</option>
+                  <option>Outros</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="sched-grid">
+            <div class="fsect">
+              <div class="fsect-title">Data</div>
+              <div class="cal-wrap">
+                <div class="cal-nav">
+                  <button class="cal-arrow" onclick="mudarMes(-1)">&#8249;</button>
+                  <span class="cal-title" id="calTitle"></span>
+                  <button class="cal-arrow" onclick="mudarMes(1)">&#8250;</button>
+                </div>
+                <div class="cal-dow"><div>DOM</div><div>SEG</div><div>TER</div><div>QUA</div><div>QUI</div><div>SEX</div><div>SÁB</div></div>
+                <div class="cal-days" id="calDays"></div>
+              </div>
+              <div id="dataInfo"></div>
+            </div>
+
+            <div class="fsect" id="horaSect" style="display:none">
+              <div class="fsect-title">Horário</div>
+              <p style="font-size:12px;color:var(--gray-400);margin-bottom:12px">Horários <span style="color:var(--lavender);font-weight:800">Ocupados</span> já têm consulta com este profissional na duração escolhida.</p>
+              <div class="slots-grid" id="slotsGrid"></div>
+              <div class="custom-time-wrap">
+                <div class="fg" style="flex:1"><label>Outro horário</label><input type="time" id="horaLivre" step="300"></div>
+                <button class="btn-primary" onclick="usarHoraLivre()">Usar</button>
+              </div>
+              <div id="horaInfo"></div>
+            </div>
+          </div>
+
+          <div class="summary" id="resumo">
+            <div class="summary-title">Resumo da Consulta</div>
+            <div class="summary-grid" id="resumoGrid"></div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;gap:10px">
+            <button class="btn-outline" onclick="irPasso(1)">Voltar</button>
+            <button class="btn-primary" id="btnConfirmar" onclick="confirmar()" style="background:var(--green-mid);border-color:var(--green-mid)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+              Confirmar Consulta
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <footer class="brand-footer">© 2026 Centro Odontológico Claudia Alvarenga. Todos os direitos reservados.</footer>
+    </div>
+  </main>
+
+  <!-- Modal: Cancelar -->
+  <div class="modal-ov off" id="mCancel">
+    <div class="modal-box narrow">
+      <div class="mhead"><span class="mtitle">Cancelar Consulta</span><button class="mclose" onclick="closeModal('mCancel')">&#10005;</button></div>
+      <p style="font-size:14px;color:var(--gray-600);line-height:1.6;margin-bottom:6px">Cancelar a consulta de</p>
+      <p style="font-size:16px;font-weight:800;color:var(--gray-800);margin-bottom:4px" id="cancelNome"></p>
+      <p style="font-size:13px;color:var(--gray-400)" id="cancelData"></p>
+      <p style="font-size:12px;color:var(--gray-400);margin-top:12px">O horário fica livre e a consulta continua registrada como cancelada.</p>
+      <div class="mfooter">
+        <button class="btn-primary" id="btnCancelar" onclick="confirmarCancelamento()" style="background:#C0392B;border-color:#C0392B">Sim, cancelar</button>
+        <button class="btn-outline" onclick="closeModal('mCancel')">Manter</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="assets/scripts/api.js"></script>
+  <script src="assets/scripts/helpers.js"></script>
+  <script src="assets/scripts/marcacao.js"></script>
+</body>
+</html>

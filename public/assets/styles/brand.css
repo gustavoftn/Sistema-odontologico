@@ -1,0 +1,123 @@
+/* ════════════════════════════════════════════════════════════════════════
+   BRAND.CSS — Identidade visual Centro Odontológico Claudia Alvarenga
+   Paleta oficial do PDF de papelaria + versões pastéis derivadas.
+   Carregado em todas as telas. Define tokens, logotipo, marca d'água e rodapé.
+   ════════════════════════════════════════════════════════════════════════ */
+
+:root{
+  /* ── Cores originais do PDF ── */
+  --c-purple:#632B5F;        /* Roxo Profundo — marca, títulos, botões primários */
+  --c-purple-2:#A366AC;      /* Roxo de Destaque — logo, hover, acentos */
+  --c-purple-deep:#4E2049;   /* Roxo escuro — hover de botões */
+  --c-teal:#4CA2A3;          /* Verde Água / azul-petróleo */
+  --c-teal-deep:#357C7B;     /* Azul-petróleo profundo */
+
+  /* ── Pastéis derivados (tons claros desbotados) ── */
+  --c-lavender:#C5A5D2;          /* Roxo Lavanda — UI inativa / "Reservado" */
+  --c-lavender-soft:#F1E9F5;     /* Lavanda muito clara — fundos */
+  --c-lavender-border:#E3D4EB;   /* Borda lavanda suave */
+
+  --c-mint:#7DE1A4;              /* Verde Pastel — passo ativo / "Agendar" */
+  --c-mint-soft:#E5F7EC;         /* Menta clara — fundos de sucesso */
+  --c-mint-border:#BEEACF;       /* Borda menta */
+  --c-mint-deep:#1F8A5B;         /* Menta profunda — texto de sucesso */
+
+  --c-coral:#FFAD9A;             /* Coral Pastel — alerta de erro */
+  --c-coral-soft:#FFE8E1;        /* Coral clara — fundo de erro */
+  --c-coral-border:#FFCBBE;      /* Borda coral */
+  --c-coral-deep:#C0563B;        /* Coral profundo — texto de erro */
+
+  --c-cream:#FFEE9A;             /* Amarelo Pastel — odontograma (cárie) */
+  --c-cream-soft:#FBF0BE;
+  --c-cream-border:#EBD476;
+  --c-turq:#9AEBFF;              /* Turquesa Pastel — odontograma */
+  --c-blue:#9AC4FF;              /* Azul Pastel — odontograma (coroa) */
+  --c-blue-border:#8FB8F5;
+
+  /* ── Neutros ── */
+  --c-gray:#777777;          /* Cinza Médio — texto secundário / ícones inativos */
+  --c-ink:#3B2E3F;           /* Texto principal (quase preto com leve tom roxo) */
+  --c-page:#F7F4F9;          /* Fundo de página — lavanda muito clara */
+  --c-surface:#FFFFFF;       /* Cartões */
+  --c-border:#E8DCEE;        /* Borda padrão de cartões */
+  --c-border-strong:#C5A5D2; /* Borda de destaque */
+
+  /* ── Sombra ── */
+  --shadow-soft:0 8px 26px rgba(99,43,95,.10);
+  --shadow-card:0 2px 10px rgba(99,43,95,.06);
+}
+
+/* ════════ MARCA D'ÁGUA ════════
+   Elemento gráfico circular transparente atrás de todas as telas. */
+.brand-watermark{
+  position:fixed;
+  bottom:-160px;
+  right:-140px;
+  width:620px;
+  height:620px;
+  background:url('../images/logo-simbolo.png') no-repeat center/contain;
+  opacity:.05;
+  pointer-events:none;
+  z-index:0;
+  user-select:none;
+}
+.brand-watermark.top-left{
+  top:-180px;
+  left:-150px;
+  bottom:auto;
+  right:auto;
+}
+
+/* ════════ LOGOTIPO COMPLETO (símbolo + texto) ════════ */
+.brand-logo{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  text-decoration:none;
+  white-space:nowrap;
+}
+.brand-logo .brand-mark{
+  width:34px;
+  height:34px;
+  object-fit:contain;
+  flex-shrink:0;
+}
+.brand-logo .brand-text{
+  display:flex;
+  flex-direction:column;
+  line-height:1.05;
+}
+.brand-logo .brand-line1{
+  font-size:11px;
+  font-weight:500;
+  color:var(--c-purple-2);
+  letter-spacing:.2px;
+}
+.brand-logo .brand-line2{
+  font-size:15px;
+  font-weight:800;
+  color:var(--c-purple);
+  letter-spacing:-.3px;
+}
+
+/* Variante grande — usada no cartão de login */
+.brand-logo.lg{
+  flex-direction:column;
+  gap:12px;
+  text-align:center;
+}
+.brand-logo.lg .brand-mark{ width:64px; height:64px; }
+.brand-logo.lg .brand-line1{ font-size:14px; }
+.brand-logo.lg .brand-line2{ font-size:22px; }
+
+/* ════════ RODAPÉ DA MARCA ════════ */
+.brand-footer{
+  text-align:center;
+  font-size:12px;
+  font-weight:600;
+  color:var(--c-purple);
+  padding:22px 16px 14px;
+  margin-top:8px;
+  position:relative;
+  z-index:1;
+}

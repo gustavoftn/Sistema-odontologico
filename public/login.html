@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Centro Odontológico Claudia Alvarenga</title>
+
+    <link rel="shortcut icon" type="image/png" href="assets/images/logo-simbolo.png">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/styles/brand.css">
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        html,body{
+            height:100%;
+            font-family:'Plus Jakarta Sans',sans-serif;
+            background:var(--c-surface);
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            overflow:hidden;
+            color:var(--c-ink);
+        }
+
+        .login-card{
+            position:relative;
+            z-index:2;
+            width:100%;
+            max-width:420px;
+            margin:20px;
+            padding:38px 34px 30px;
+            background:var(--c-surface);
+            border:1px solid var(--c-border);
+            border-radius:18px;
+            box-shadow:var(--shadow-soft);
+            text-align:center;
+        }
+
+        .login-card .brand-logo{ justify-content:center; margin-bottom:18px; }
+
+        .login-welcome{
+            font-size:17px;
+            font-weight:700;
+            color:var(--c-purple);
+            line-height:1.35;
+            margin-bottom:26px;
+            padding:0 6px;
+        }
+
+        .login-field{
+            position:relative;
+            margin-bottom:14px;
+            text-align:left;
+        }
+        .login-field input{
+            width:100%;
+            border:1.5px solid var(--c-border);
+            border-radius:10px;
+            padding:13px 15px;
+            font-size:14px;
+            font-family:'Plus Jakarta Sans',sans-serif;
+            color:var(--c-ink);
+            background:var(--c-surface);
+            transition:border-color .18s, box-shadow .18s;
+        }
+        .login-field input::placeholder{ color:#A99FB0; }
+        .login-field input:focus{
+            outline:none;
+            border-color:var(--c-purple-2);
+            box-shadow:0 0 0 3px rgba(163,102,172,.16);
+        }
+
+        .login-btn{
+            width:100%;
+            background:var(--c-purple);
+            color:#fff;
+            border:none;
+            border-radius:10px;
+            padding:13px;
+            margin-top:6px;
+            font-family:'Plus Jakarta Sans',sans-serif;
+            font-size:14.5px;
+            font-weight:700;
+            cursor:pointer;
+            transition:background .2s, transform .15s;
+        }
+        .login-btn:hover{ background:var(--c-purple-deep); transform:translateY(-1px); }
+
+        .forgot-password{ margin-top:16px; }
+        .forgot-password a{
+            color:var(--c-purple);
+            font-size:13px;
+            font-weight:600;
+            text-decoration:none;
+        }
+        .forgot-password a:hover{ color:var(--c-purple-2); text-decoration:underline; }
+
+        .login-foot{
+            position:fixed;
+            bottom:14px;
+            left:0;
+            right:0;
+            z-index:2;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="brand-watermark"></div>
+    <div class="brand-watermark top-left"></div>
+
+    <div class="login-card">
+        <a class="brand-logo lg" href="#" onclick="return false;">
+            <img class="brand-mark" src="assets/images/logo-simbolo.png" alt="Centro Odontológico Claudia Alvarenga">
+            <span class="brand-text">
+                <span class="brand-line1">Centro Odontológico</span>
+                <span class="brand-line2">Claudia Alvarenga</span>
+            </span>
+        </a>
+
+        <div class="login-welcome">Bem-vindo ao Centro Odontológico Claudia Alvarenga</div>
+
+        <form id="loginForm">
+            <div class="login-field">
+                <input type="text" id="username" placeholder="Usuário" aria-label="Usuário" autocomplete="username" required>
+            </div>
+            <div class="login-field">
+                <input type="password" id="password" placeholder="Senha" aria-label="Senha" autocomplete="current-password" required>
+            </div>
+
+            <button type="submit" class="login-btn">Login</button>
+
+            <div class="forgot-password">
+                <a href="#" id="forgotLink">Esqueceu a senha?</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="brand-footer login-foot">© 2026 Centro Odontológico Claudia Alvarenga. Todos os direitos reservados.</div>
+
+    <script src="assets/scripts/api.js"></script>
+    <script>
+        // Login validado no servidor (POST /api/login). A senha não fica mais no código da página.
+        $(document).ready(function () {
+            if (API.estaLogado()) { window.location.href = "Dashboard.html"; return; }
+
+            $("#loginForm").submit(async function (event) {
+                event.preventDefault();
+                const username = $("#username").val().trim();
+                const password = $("#password").val();
+
+                if (!username || !password) {
+                    Swal.fire({ icon: 'warning', title: 'Atenção!', text: 'Preencha todos os campos.', confirmButtonColor: '#632B5F' });
+                    return;
+                }
+
+                const btn = $(this).find('button[type="submit"]');
+                btn.prop('disabled', true);
+                try {
+                    const r = await API.login(username, password);
+                    localStorage.setItem("userName", r.usuario);
+                    Swal.fire({ icon: 'success', title: 'Login bem-sucedido!', text: 'Redirecionando...', showConfirmButton: false, timer: 1200 })
+                        .then(() => { window.location.href = "Dashboard.html"; });
+                } catch (e) {
+                    Swal.fire({ icon: 'error', title: 'Erro!', text: e.message, confirmButtonColor: '#632B5F' });
+                } finally {
+                    btn.prop('disabled', false);
+                }
+            });
+
+            $("#forgotLink").click(function (event) {
+                event.preventDefault();
+                Swal.fire({
+                    icon: "info",
+                    title: "Recuperar senha",
+                    text: "A senha do sistema é definida pelo responsável técnico no servidor. Peça a ele para redefini-la.",
+                    confirmButtonColor: "#632B5F"
+                });
+            });
+        });
+    </script>
+</body>
+</html>

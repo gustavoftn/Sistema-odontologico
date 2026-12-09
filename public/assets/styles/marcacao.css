@@ -1,0 +1,251 @@
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  /* Acento primário = Roxo Profundo do PDF (antigo --rose) */
+  --rose:#632B5F;--rose-mid:#A366AC;--rose-light:#F1E9F5;--rose-pale:#FBF8FC;
+  --rose-hover:#4E2049;--rose-border:#E3D4EB;--rose-soft:#E3D4EB;
+  --white:#FFFFFF;--gray-50:#FBF8FC;--gray-100:#F3EEF6;--gray-200:#E8DCEE;
+  --gray-400:#9A8FA0;--gray-600:#6B5E70;--gray-800:#3B2E3F;
+  --sidebar-open:252px;--sidebar-closed:62px;--tr:.25s cubic-bezier(.4,0,.2,1);
+  /* Sucesso = menta pastel | Erro = coral pastel | Alerta = creme */
+  --green:#1F8A5B;--green-light:#E5F7EC;--green-mid:#4CA2A3;
+  --amber:#8A6D1F;--amber-light:#FBF0BE;
+  --red:#C0563B;--red-light:#FFE8E1;
+  /* Pastéis de marca */
+  --lavender:#C5A5D2;--mint:#7DE1A4;--coral:#FFAD9A;
+}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--c-page,#F7F4F9);color:var(--gray-800);display:flex;height:100vh;overflow:hidden}
+
+/* ━━━ SIDEBAR (tema claro da marca) ━━━ */
+.sidebar{
+  width:var(--sidebar-open);min-width:var(--sidebar-open);
+  height:100vh;background:#fff;
+  display:flex;flex-direction:column;
+  transition:width var(--tr),min-width var(--tr);
+  position:relative;z-index:100;overflow:hidden;
+  box-shadow:2px 0 14px rgba(99,43,95,.07);border-right:1px solid var(--c-border,#E8DCEE);flex-shrink:0;
+}
+.sidebar.closed{width:var(--sidebar-closed);min-width:var(--sidebar-closed)}
+
+/* Ajustado para 60px de altura e alinhamento milimétrico com a topbar */
+.sb-top{
+  display:flex;
+  align-items:center;
+  padding:0 14px;
+  border-bottom:1px solid var(--c-border,#E8DCEE);
+  height:60px;
+  min-height:60px;
+  gap:0;
+}
+.sb-brand{display:flex;align-items:center;gap:9px;color:var(--rose);font-size:15px;font-weight:800;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;transition:opacity var(--tr),max-width var(--tr),margin var(--tr);max-width:200px;opacity:1}
+.sidebar.closed .sb-brand{opacity:0;max-width:0;margin:0}
+.sb-brand svg{flex-shrink:0}
+.sb-toggle{margin-left:auto;flex-shrink:0;background:var(--rose-light);border:none;cursor:pointer;color:var(--rose);width:32px;height:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.sidebar.closed .sb-toggle{margin-left:0}
+.sb-toggle:hover{background:var(--c-lavender-border,#E3D4EB)}
+.sb-nav{flex:1;padding:12px 10px;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.nav-item{display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:9px;color:var(--rose);text-decoration:none;cursor:pointer;white-space:nowrap;overflow:hidden;transition:all .18s;border:1px solid transparent;min-height:42px}
+.nav-item:hover{background:var(--rose-light)}
+.nav-item.active{background:var(--c-mint-soft,#E5F7EC);color:var(--c-mint-deep,#1F8A5B);font-weight:700;border-color:var(--c-mint-border,#BEEACF)}
+.nav-icon{min-width:20px;width:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.nav-label{font-size:13px;font-weight:600;overflow:hidden;white-space:nowrap;opacity:1;max-width:175px;transition:opacity var(--tr),max-width var(--tr)}
+.sidebar.closed .nav-label{opacity:0;max-width:0}
+.sb-bottom{padding:8px 10px 14px;border-top:1px solid var(--c-border,#E8DCEE)}
+
+/* ━━━ MAIN ━━━ */
+.main{flex:1;height:100vh;overflow-y:auto;display:flex;flex-direction:column;min-width:0}
+
+/* ━━━ TOPBAR ━━━ */
+.topbar{background:#fff;border-bottom:1.5px solid var(--rose-border);padding:0 28px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:50;flex-shrink:0}
+.topbar-title{font-size:17px;font-weight:800;color:var(--rose);letter-spacing:-.3px}
+.topbar-actions{display:flex;gap:10px;align-items:center}
+.btn-primary{background:var(--rose);color:#fff;border:none;padding:9px 18px;border-radius:8px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:700;display:flex;align-items:center;gap:7px;transition:background .2s}
+.btn-primary:hover{background:var(--rose-hover)}
+.btn-outline{background:#fff;color:var(--rose);border:1.5px solid var(--rose-border);padding:8px 16px;border-radius:8px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;transition:all .2s}
+.btn-outline:hover{border-color:var(--rose);background:var(--rose-light)}
+
+/* ━━━ CONTENT ━━━ */
+.content{padding:24px 28px;flex:1;position:relative;z-index:1}
+
+/* ━━━ TÍTULO DA PÁGINA (Agendar Nova Consulta) ━━━ */
+.page-heading{font-size:24px;font-weight:800;color:var(--rose);letter-spacing:-.4px;margin-bottom:18px}
+
+/* ━━━ FORM SECTIONS ━━━ */
+.fsect{background:#fff;border:1.5px solid var(--gray-200);border-radius:12px;padding:20px 22px;margin-bottom:14px}
+.fsect-title{font-size:14px;font-weight:800;color:var(--rose);margin-bottom:14px;padding-bottom:10px;border-bottom:1.5px solid var(--rose-light);display:flex;align-items:center;gap:7px}
+.fsect-title svg{flex-shrink:0}
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+.fgrid.g1{grid-template-columns:1fr}
+.fgrid.g3{grid-template-columns:repeat(3,1fr)}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg.fw{grid-column:1/-1}
+.fg label{font-size:10.5px;font-weight:800;color:var(--rose);text-transform:uppercase;letter-spacing:.7px}
+.fg input,.fg select,.fg textarea{border:1.5px solid var(--gray-200);border-radius:8px;padding:9px 11px;font-size:13px;color:var(--gray-800);font-family:'Plus Jakarta Sans',sans-serif;transition:border-color .2s;background:#fff}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--rose)}
+.fg textarea{resize:vertical;min-height:72px}
+
+/* ━━━ AGENDA: calendário + horários lado a lado ━━━ */
+.sched-grid{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.sched-grid>.fsect{flex:1 1 320px;min-width:300px;margin-bottom:14px}
+
+/* ━━━ CALENDAR ━━━ */
+.cal-wrap{background:var(--rose-pale);border:1.5px solid var(--rose-border);border-radius:12px;padding:18px}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.cal-title{font-size:14px;font-weight:800;color:var(--rose)}
+.cal-arrow{background:rgba(90,90,90,.08);border:1.5px solid var(--rose-border);color:var(--rose);width:34px;height:34px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .18s;font-size:14px}
+.cal-arrow:hover{background:var(--rose);color:#fff;border-color:var(--rose)}
+.cal-dow{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px}
+.cal-dow div{text-align:center;font-size:10px;font-weight:800;color:var(--rose);text-transform:uppercase;letter-spacing:.5px;padding:4px 0}
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.day-btn{width:100%;aspect-ratio:1;border:1.5px solid transparent;border-radius:8px;background:#fff;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--gray-800);transition:all .18s;display:flex;align-items:center;justify-content:center;font-family:'Plus Jakarta Sans',sans-serif;position:relative}
+.day-btn:hover:not(:disabled){background:var(--rose-light);border-color:var(--rose-border);color:var(--rose)}
+.day-btn.selected{background:var(--rose)!important;color:#fff!important;border-color:var(--rose)!important;font-weight:800}
+.day-btn.today{border-color:var(--rose-border);font-weight:800;color:var(--rose)}
+.day-btn.weekend,.day-btn:disabled{background:var(--gray-100)!important;color:var(--gray-400)!important;cursor:not-allowed;border-color:transparent!important}
+.day-btn.has-appt::after{content:'';position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--rose-mid)}
+.day-btn.selected.has-appt::after{background:rgba(255,255,255,.7)}
+
+/* ━━━ TIME SLOTS ━━━ */
+/* Disponível = "Agendar" (menta pastel) · Ocupado = "Reservado" (roxo/lavanda pastel) */
+.slots-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;margin-top:4px}
+.slot-btn{border:1.5px solid var(--c-mint-border,#BEEACF);border-radius:9px;padding:10px 8px;font-size:12.5px;font-weight:700;cursor:pointer;background:var(--c-mint-soft,#E5F7EC);color:var(--c-mint-deep,#1F8A5B);transition:all .18s;font-family:'Plus Jakarta Sans',sans-serif;text-align:center}
+.slot-btn:hover:not(.occupied):not(.selected){background:#D2F1DF;border-color:var(--mint);color:#157048}
+.slot-btn.selected{background:var(--mint);color:#0F5236;border-color:var(--c-mint-deep,#1F8A5B);box-shadow:0 0 0 2px rgba(125,225,164,.4)}
+.slot-btn.occupied{background:var(--c-lavender-soft,#F1E9F5);color:var(--rose);cursor:not-allowed;border-color:var(--c-lavender-border,#E3D4EB)}
+.slot-btn.occupied .slot-name{display:block;font-size:9.5px;font-weight:500;color:var(--rose-mid);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.slot-badge{font-size:9px;font-weight:800;background:var(--lavender);color:#fff;padding:2px 6px;border-radius:5px;margin-top:3px;display:block;letter-spacing:.3px}
+
+/* ━━━ CUSTOM TIME ━━━ */
+.custom-time-wrap{display:flex;gap:10px;align-items:flex-end;margin-top:10px;padding-top:10px;border-top:1.5px solid var(--rose-light)}
+.custom-time-wrap .fg{flex:1}
+.custom-time-wrap .btn-primary{height:40px;white-space:nowrap;flex-shrink:0}
+
+/* ━━━ SELECTED INFO / FEEDBACK ━━━ */
+/* Sucesso = menta pastel · Erro = coral pastel */
+.sel-info{background:var(--green-light);border:1.5px solid var(--c-mint-border,#BEEACF);border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:10px;margin-top:10px}
+.sel-info svg{color:var(--green);flex-shrink:0}
+.sel-info-text{font-size:13px;font-weight:600;color:var(--green)}
+.sel-info.error{background:var(--red-light);border-color:var(--c-coral-border,#FFCBBE)}
+.sel-info.error svg{color:var(--red)}
+.sel-info.error .sel-info-text{color:var(--red)}
+.sel-info.warn{background:var(--amber-light);border-color:var(--c-cream-border,#EBD476)}
+.sel-info.warn svg{color:var(--amber)}
+.sel-info.warn .sel-info-text{color:var(--amber)}
+
+/* ━━━ SUMMARY CARD ━━━ */
+.summary{background:linear-gradient(135deg,var(--rose) 0%,var(--rose-mid) 100%);border-radius:12px;padding:20px 22px;color:#fff;margin-bottom:14px;display:none}
+.summary.on{display:block}
+.summary-title{font-size:13px;font-weight:800;opacity:.7;text-transform:uppercase;letter-spacing:.7px;margin-bottom:10px}
+.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.summary-item .si-lbl{font-size:10px;opacity:.6;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.summary-item .si-val{font-size:14px;font-weight:700}
+
+/* ━━━ ODONTOGRAM ━━━ */
+.odonto-wrap{background:var(--rose-pale);border:1.5px solid var(--rose-border);border-radius:12px;padding:18px;margin-top:0}
+.odonto-lbl{text-align:center;font-size:10px;font-weight:800;color:var(--rose);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.teeth-row{display:flex;justify-content:center;gap:4px;flex-wrap:nowrap}
+.tooth{display:flex;flex-direction:column;align-items:center;gap:2px}
+.tooth-n{font-size:8px;color:var(--gray-400);font-weight:700}
+.tooth-box{width:24px;height:28px;border:2px solid var(--c-mint-border,#BEEACF);border-radius:4px 4px 7px 7px;cursor:pointer;background:var(--c-mint-soft,#E5F7EC);transition:all .18s}
+.tooth-box:hover{border-color:var(--rose);transform:scale(1.1)}
+.tooth-box.healthy{background:var(--c-mint-soft,#E5F7EC);border-color:var(--c-mint-border,#BEEACF)}
+.tooth-box.carie{background:var(--c-cream-soft,#FBF0BE);border-color:var(--c-cream-border,#EBD476)}
+.tooth-box.restaurado{background:#BFE6E2;border-color:#8FCFC9}
+.tooth-box.extrair{background:var(--coral);border-color:#F58B73}
+.tooth-box.coroa{background:var(--c-blue,#9AC4FF);border-color:var(--c-blue-border,#8FB8F5)}
+.tooth-box.ausente{background:#E5E5E5;border-color:#C2C2C2;opacity:.7}
+.odonto-mid{width:2px;background:var(--rose);margin:0 2px;border-radius:2px;align-self:stretch;flex-shrink:0}
+.odonto-legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.leg-i{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--gray-600)}
+.leg-d{width:12px;height:12px;border-radius:3px;border:2px solid;flex-shrink:0}
+
+/* ━━━ MODAL ━━━ */
+.modal-ov{position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:500;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-ov.off{display:none}
+.modal-box{background:#fff;border-radius:14px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;padding:26px;box-shadow:0 20px 60px rgba(0,0,0,.22)}
+.modal-box.narrow{max-width:420px}
+.mhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.mtitle{font-size:18px;font-weight:800;color:var(--rose)}
+.mclose{background:none;border:none;cursor:pointer;color:var(--gray-400);padding:4px;font-size:18px;display:flex;align-items:center}
+.mclose:hover{color:var(--gray-800)}
+.mform{display:flex;flex-direction:column;gap:12px}
+.mfg{display:flex;flex-direction:column;gap:5px}
+.mfg label{font-size:10.5px;font-weight:800;color:var(--rose);text-transform:uppercase;letter-spacing:.7px}
+.mfg input,.mfg select,.mfg textarea{border:1.5px solid var(--gray-200);border-radius:8px;padding:9px 11px;font-size:13px;color:var(--gray-800);font-family:'Plus Jakarta Sans',sans-serif;transition:border-color .2s}
+.mfg input:focus,.mfg select:focus,.mfg textarea:focus{outline:none;border-color:var(--rose)}
+.mfg textarea{resize:vertical;min-height:70px}
+.mfooter{display:flex;gap:9px;margin-top:18px;flex-wrap:wrap}
+.m2grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* ━━━ TOOTH MENU ━━━ */
+#toothMenu{display:none;position:fixed;background:#fff;border:1.5px solid var(--gray-200);border-radius:10px;padding:7px;box-shadow:0 8px 28px rgba(0,0,0,.14);z-index:800;min-width:158px}
+.tmenu-title{font-size:10px;font-weight:800;color:var(--rose);padding:3px 7px 7px;border-bottom:1px solid var(--rose-light);margin-bottom:5px;text-transform:uppercase;letter-spacing:.6px}
+.tmenu-opt{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:6px 7px;border:none;background:none;cursor:pointer;font-size:12.5px;border-radius:6px;color:var(--gray-800);font-family:'Plus Jakarta Sans',sans-serif;transition:background .15s}
+.tmenu-opt:hover{background:var(--rose-light);color:var(--rose)}
+.tmenu-dot{width:12px;height:12px;border-radius:3px;flex-shrink:0;border:2px solid}
+
+/* ━━━ TOAST ━━━ */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--rose);color:#fff;padding:11px 18px;border-radius:9px;font-size:13px;font-weight:700;z-index:900;opacity:0;transform:translateY(8px);transition:all .3s;pointer-events:none;max-width:320px}
+.toast.on{opacity:1;transform:translateY(0)}
+
+/* ━━━ STEP INDICATOR ━━━ */
+/* Inativos (1,2,4) = roxo · Ativo (3) = menta pastel · Linhas = roxo suavizado (lavanda) */
+.steps-bar{display:flex;align-items:center;gap:0;margin-bottom:20px;background:#fff;border:1.5px solid var(--c-border,#E8DCEE);border-radius:12px;padding:14px 20px;box-shadow:var(--shadow-card)}
+.step-item{display:flex;align-items:center;gap:8px;flex:1}
+.step-num{width:28px;height:28px;border-radius:50%;background:var(--rose);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
+.step-item.done .step-num{background:var(--rose);color:#fff}
+.step-item.active .step-num{background:var(--mint);color:#0F5236;box-shadow:0 0 0 4px rgba(125,225,164,.28)}
+.step-lbl{font-size:12px;font-weight:700;color:var(--rose-mid);transition:color .2s;white-space:nowrap}
+.step-item.active .step-lbl{color:var(--c-mint-deep,#1F8A5B)}
+.step-item.done .step-lbl{color:var(--rose)}
+.step-line{flex:1;height:2px;background:var(--c-lavender-border,#E3D4EB);margin:0 10px;border-radius:2px;transition:background .2s}
+.step-line.done{background:var(--lavender)}
+
+/* ━━━ APPOINTMENTS LIST ━━━ */
+.appt-card{border:1.5px solid var(--gray-200);border-radius:10px;padding:14px 16px;display:flex;align-items:center;gap:14px;background:#fff;margin-bottom:8px;transition:all .2s}
+.appt-card:hover{border-color:var(--rose-border);box-shadow:0 4px 12px rgba(0,0,0,.04)}
+.appt-avatar{width:42px;height:42px;border-radius:50%;background:var(--rose-light);color:var(--rose);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0}
+.appt-info{flex:1;min-width:0}
+.appt-name{font-size:14px;font-weight:700;color:var(--gray-800);margin-bottom:2px}
+.appt-meta{font-size:11.5px;color:var(--gray-600)}
+.appt-time{background:var(--rose-light);color:var(--rose);font-size:12px;font-weight:700;padding:5px 11px;border-radius:7px;white-space:nowrap;flex-shrink:0}
+.appt-del{background:none;border:none;cursor:pointer;color:#C0392B;padding:6px;border-radius:7px;display:flex;align-items:center;transition:background .2s}
+.appt-del:hover{background:var(--red-light)}
+.empty-state{text-align:center;padding:40px 20px;color:var(--gray-400)}
+.empty-state svg{margin-bottom:12px;opacity:.3}
+.empty-state p{font-size:13.5px}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.day-group-label{font-size:11px;font-weight:800;color:var(--rose);text-transform:uppercase;letter-spacing:.7px;background:var(--rose-light);border:1.5px solid var(--rose-border);display:inline-flex;padding:4px 12px;border-radius:20px;margin-bottom:10px}
+.nav-tabs{display:flex;gap:0;overflow-x:auto;scrollbar-width:none;border-bottom:2px solid var(--rose-border);margin-bottom:18px}
+.nav-tabs::-webkit-scrollbar{display:none}
+.nav-tab{padding:10px 18px;border:none;background:none;color:var(--gray-600);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;border-bottom:2.5px solid transparent;margin-bottom:-2px;transition:all .18s;font-family:'Plus Jakarta Sans',sans-serif}
+.nav-tab:hover{color:var(--rose)}
+.nav-tab.active{color:var(--rose);border-bottom-color:var(--rose);font-weight:800}
+
+@media print{.sidebar,.topbar{display:none!important}body{display:block}main{height:auto}}
+
+/* ━━━ NOVO COMPONENTE NAV DIÁRIA ━━━ */
+.day-nav-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--rose-pale);
+  border: 1.5px solid var(--rose-border);
+  padding: 6px 14px;
+  border-radius: 10px;
+}
+.date-selector-trigger {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--rose);
+  user-select: none;
+}
+.date-selector-trigger span {
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: background 0.15s, color 0.15s;
+}
+.date-selector-trigger span:hover {
+  background: var(--rose);
+  color: #fff;
+}

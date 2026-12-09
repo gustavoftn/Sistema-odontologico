@@ -1,0 +1,180 @@
+-- =============================================================================
+-- Sistema Odontológico — esquema do banco (MySQL 8)
+-- Segue o DER: paciente, profissional, consulta, prontuario, evolucao_clinica.
+-- A Pessoa 2 (modelagem) é a dona deste script; a API depende dos nomes abaixo.
+-- Rodar:  mysql -u root -p < db/schema.sql
+-- =============================================================================
+
+DROP DATABASE IF EXISTS odontologico;
+CREATE DATABASE odontologico CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+USE odontologico;
+
+-- -----------------------------------------------------------------------------
+-- paciente
+-- -----------------------------------------------------------------------------
+CREATE TABLE paciente (
+  id               INT AUTO_INCREMENT PRIMARY KEY,
+  nome             VARCHAR(120) NOT NULL,
+  cpf              VARCHAR(14)  NULL,            -- (0,1): opcional, mas único
+  data_nascimento  DATE         NULL,            -- (0,1)
+  telefone         VARCHAR(20)  NULL,            -- (0,1)
+  ativo            BOOLEAN      NOT NULL DEFAULT TRUE,
+  CONSTRAINT uq_paciente_cpf UNIQUE (cpf)
+);
+
+-- -----------------------------------------------------------------------------
+-- profissional
+-- -----------------------------------------------------------------------------
+CREATE TABLE profissional (
+  id     INT AUTO_INCREMENT PRIMARY KEY,
+  nome   VARCHAR(120) NOT NULL,
+  cro    VARCHAR(20)  NOT NULL,
+  ativo  BOOLEAN      NOT NULL DEFAULT TRUE,
+  CONSTRAINT uq_profissional_cro UNIQUE (cro)
+);
+
+-- -----------------------------------------------------------------------------
+-- consulta  (Paciente 1,1 — Agenda — 0,n Consulta; Profissional 1,1 — Atende)
+-- -----------------------------------------------------------------------------
+CREATE TABLE consulta (
+  id               INT AUTO_INCREMENT PRIMARY KEY,
+  inicio           DATETIME     NOT NULL,
+  fim              DATETIME     NOT NULL,
+  status           VARCHAR(20)  NOT NULL DEFAULT 'Confirmada',
+  motivo           VARCHAR(120) NULL,            -- (0,1)
+  paciente_id      INT          NOT NULL,
+  profissional_id  INT          NOT NULL,
+  CONSTRAINT ck_consulta_periodo CHECK (fim > inicio),
+  CONSTRAINT ck_consulta_status  CHECK (status IN ('Confirmada', 'Realizada', 'Cancelada')),
+  CONSTRAINT fk_consulta_paciente FOREIGN KEY (paciente_id)
+    REFERENCES paciente (id) ON DELETE CASCADE,
+  CONSTRAINT fk_consulta_profissional FOREIGN KEY (profissional_id)
+    REFERENCES profissional (id) ON DELETE RESTRICT,
+  INDEX ix_consulta_prof_inicio (profissional_id, inicio),
+  INDEX ix_consulta_paciente (paciente_id, inicio)
+);
+
+-- -----------------------------------------------------------------------------
+-- prontuario  (Paciente 0,1 — Possui — 1,1 Prontuário): até um por paciente
+-- -----------------------------------------------------------------------------
+CREATE TABLE prontuario (
+  id           INT AUTO_INCREMENT PRIMARY KEY,
+  criado_em    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  paciente_id  INT      NOT NULL,
+  CONSTRAINT uq_prontuario_paciente UNIQUE (paciente_id),
+  CONSTRAINT fk_prontuario_paciente FOREIGN KEY (paciente_id)
+    REFERENCES paciente (id) ON DELETE CASCADE
+);
+
+-- -----------------------------------------------------------------------------
+-- evolucao_clinica
+--   Prontuário 0,n — Contém — 1,1 Evolução
+--   Profissional 0,n — Registra — 1,1 Evolução
+--   Consulta 0,n — Origina — 0,1 Evolução (consulta opcional)
+-- -----------------------------------------------------------------------------
+CREATE TABLE evolucao_clinica (
+  id               INT AUTO_INCREMENT PRIMARY KEY,
+  registrada_em    DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  descricao        VARCHAR(2000) NOT NULL,
+  prontuario_id    INT           NOT NULL,
+  profissional_id  INT           NOT NULL,
+  consulta_id      INT           NULL,
+  CONSTRAINT fk_evolucao_prontuario FOREIGN KEY (prontuario_id)
+    REFERENCES prontuario (id) ON DELETE CASCADE,
+  CONSTRAINT fk_evolucao_profissional FOREIGN KEY (profissional_id)
+    REFERENCES profissional (id) ON DELETE RESTRICT,
+  CONSTRAINT fk_evolucao_consulta FOREIGN KEY (consulta_id)
+    REFERENCES consulta (id) ON DELETE CASCADE,
+  INDEX ix_evolucao_prontuario (prontuario_id, registrada_em)
+);
+
+-- =============================================================================
+-- Gatilhos: regras do DER que CHECK/FK não conseguem expressar sozinhos.
+-- A API também valida essas regras (para devolver mensagens amigáveis), mas
+-- o banco é a última barreira.
+-- =============================================================================
+DELIMITER $$
+
+-- Agenda: horários não se sobrepõem para um mesmo profissional ---------------
+CREATE TRIGGER trg_consulta_sem_sobreposicao_ins
+BEFORE INSERT ON consulta
+FOR EACH ROW
+BEGIN
+  IF NEW.status <> 'Cancelada' AND EXISTS (
+    SELECT 1 FROM consulta c
+     WHERE c.profissional_id = NEW.profissional_id
+       AND c.status <> 'Cancelada'
+       AND c.inicio < NEW.fim
+       AND c.fim    > NEW.inicio
+  ) THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'Horário em conflito com outra consulta do mesmo profissional.';
+  END IF;
+END$$
+
+CREATE TRIGGER trg_consulta_sem_sobreposicao_upd
+BEFORE UPDATE ON consulta
+FOR EACH ROW
+BEGIN
+  IF NEW.status <> 'Cancelada' AND EXISTS (
+    SELECT 1 FROM consulta c
+     WHERE c.profissional_id = NEW.profissional_id
+       AND c.id <> NEW.id
+       AND c.status <> 'Cancelada'
+       AND c.inicio < NEW.fim
+       AND c.fim    > NEW.inicio
+  ) THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'Horário em conflito com outra consulta do mesmo profissional.';
+  END IF;
+END$$
+
+-- Evolução vinculada: consulta realizada e do mesmo paciente do prontuário ---
+CREATE TRIGGER trg_evolucao_consulta_valida_ins
+BEFORE INSERT ON evolucao_clinica
+FOR EACH ROW
+BEGIN
+  IF NEW.consulta_id IS NOT NULL AND NOT EXISTS (
+    SELECT 1
+      FROM consulta c
+      JOIN prontuario p ON p.paciente_id = c.paciente_id
+     WHERE c.id = NEW.consulta_id
+       AND p.id = NEW.prontuario_id
+       AND c.status = 'Realizada'
+  ) THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'A consulta vinculada deve estar realizada e ser do mesmo paciente.';
+  END IF;
+END$$
+
+CREATE TRIGGER trg_evolucao_consulta_valida_upd
+BEFORE UPDATE ON evolucao_clinica
+FOR EACH ROW
+BEGIN
+  IF NEW.consulta_id IS NOT NULL AND NOT EXISTS (
+    SELECT 1
+      FROM consulta c
+      JOIN prontuario p ON p.paciente_id = c.paciente_id
+     WHERE c.id = NEW.consulta_id
+       AND p.id = NEW.prontuario_id
+       AND c.status = 'Realizada'
+  ) THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'A consulta vinculada deve estar realizada e ser do mesmo paciente.';
+  END IF;
+END$$
+
+-- Uma consulta com evolução registrada não pode deixar de ser "Realizada" ----
+CREATE TRIGGER trg_consulta_com_evolucao
+BEFORE UPDATE ON consulta
+FOR EACH ROW
+BEGIN
+  IF OLD.status = 'Realizada' AND NEW.status <> 'Realizada' AND EXISTS (
+    SELECT 1 FROM evolucao_clinica e WHERE e.consulta_id = OLD.id
+  ) THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'Consulta com evolução registrada não pode mudar de status.';
+  END IF;
+END$$
+
+DELIMITER ;
