@@ -4,15 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dashboard</title>
-  <link rel="icon" href="assets/images/logo-simbolo.png">
+  <link rel="icon" href="assets/images/logo-dente.svg">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/styles/brand.css">
   <style>
     @import url('./assets/styles/prontuario.css'); /* reutilizando seu CSS */
 
     :root {
-      --primary: #A366AC;
-      --primary-dark: #632B5F;
+      --primary: #1C64B0;
+      --primary-dark: #1C64B0;
       --accent: #4CA2A3;
     }
 
@@ -60,16 +61,17 @@
       background: var(--surface-2);
     }
   </style>
+  <link rel="stylesheet" href="assets/styles/theme.css">
 </head>
 <body>
   <div class="brand-watermark"></div>
   <aside class="sidebar" id="sidebar">
     <div class="sb-top">
       <div class="sb-brand brand-logo">
-        <img class="brand-mark" src="assets/images/logo-simbolo.png" alt="Centro Odontológico Claudia Alvarenga">
+        <img class="brand-mark" src="assets/images/logo-dente.svg" alt="Logo do consultório">
         <span class="brand-text">
-          <span class="brand-line1">Centro Odontológico</span>
-          <span class="brand-line2">Claudia Alvarenga</span>
+          <span class="brand-line1">Consultório</span>
+          <span class="brand-line2">Odontológico</span>
         </span>
       </div>
       <button class="sb-toggle" onclick="toggleSidebar()" title="Recolher">
@@ -117,20 +119,14 @@
     </div>
 
     <div class="content">
-      <!-- Saudação -->
+      <!-- Data de hoje -->
       <div id="greeting-section" style="margin-bottom: 22px;">
         <div id="greeting-text" style="
           font-size: 24px;
           font-weight: 800;
-          color: var(--primary-dark, #662D6F);
+          color: var(--primary-dark, #1C64B0);
           letter-spacing: -0.4px;
           line-height: 1.2;
-        "></div>
-        <div id="greeting-sub" style="
-          font-size: 13px;
-          color: var(--text-muted);
-          font-weight: 500;
-          margin-top: 4px;
         "></div>
       </div>
 
@@ -139,7 +135,7 @@
         <!-- Preenchido via JavaScript -->
       </div>
 
-      <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px;">
+      <div style="display: grid; grid-template-columns: 1fr; gap: 20px;">
 
         <div class="chart-container">
           <h3 style="margin-bottom:16px;">Próximas Consultas</h3>
@@ -160,7 +156,7 @@
         </div>
       </div>
 
-      <footer class="brand-footer">© 2026 Centro Odontológico Claudia Alvarenga. Todos os direitos reservados.</footer>
+      <footer class="brand-footer">© 2026 Consultório Odontológico. Todos os direitos reservados.</footer>
     </div>
   </main>
 
