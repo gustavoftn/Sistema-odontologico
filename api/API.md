@@ -93,7 +93,7 @@ Objeto consulta:
 { "id": 5, "inicio": "2026-12-10 08:00:00", "fim": "2026-12-10 09:00:00",
   "status": "Confirmada", "motivo": "Retorno",
   "paciente": { "id": 1, "nome": "Ana Paula Ferreira", "cpf": "111.222.333-44", "telefone": "(31) 98888-1111" },
-  "profissional": { "id": 1, "nome": "Dra. Cláudia Alvarenga" },
+  "profissional": { "id": 1, "nome": "Dra. Ana Souza" },
   "total_evolucoes": 0 }
 ```
 
@@ -123,7 +123,7 @@ Objeto prontuário:
   "paciente": { "id": 1, "nome": "Ana Paula Ferreira", "cpf": "…", "data_nascimento": "…", "telefone": "…", "ativo": true },
   "evolucoes": [
     { "id": 2, "registrada_em": "2026-10-15 09:30:00", "descricao": "Profilaxia…",
-      "profissional": { "id": 1, "nome": "Dra. Cláudia Alvarenga", "cro": "CRO-MG 12345" },
+      "profissional": { "id": 1, "nome": "Dra. Ana Souza", "cro": "CRO-MG 12345" },
       "consulta": { "id": 2, "inicio": "2026-10-15 09:00:00", "motivo": "Profilaxia / Limpeza" } }
   ] }
 ```
@@ -160,7 +160,7 @@ Só consultas `Realizada`, agrupadas por profissional e motivo.
 { "periodo": { "de": "2026-10-01", "ate": "2026-12-31" },
   "total_atendimentos": 3,
   "profissionais": [
-    { "profissional": { "id": 1, "nome": "Dra. Cláudia Alvarenga", "cro": "CRO-MG 12345" },
+    { "profissional": { "id": 1, "nome": "Dra. Ana Souza", "cro": "CRO-MG 12345" },
       "total_atendimentos": 2,
       "motivos": [ { "motivo": "Profilaxia / Limpeza", "atendimentos": 1, "pacientes": 1 } ] } ] }
 ```
