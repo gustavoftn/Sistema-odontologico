@@ -134,7 +134,7 @@ mesmo paciente do prontuário. O profissional tem de estar ativo. A data do regi
 ## Relatórios
 
 Os dois relatórios recebem `de*` e `ate*` (AAAA-MM-DD) e, opcionalmente, `profissional_id`.
-O SQL de cada um, com o resultado esperado sobre os dados fictícios, está em
+O SQL de cada um, pronto para rodar no SQL Editor do Supabase, está em
 `db/relatorios.sql` (dá para rodar direto no Workbench).
 
 ### `GET /relatorios/consultas-por-periodo`

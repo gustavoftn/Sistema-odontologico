@@ -1,5 +1,5 @@
 // Executa arquivos .sql no banco da DATABASE_URL (.env) — por exemplo, o Supabase.
-// Uso: npm run db:criar   (roda db/schema.sql e depois db/seed.sql)
+// Uso: npm run db:criar   (roda db/schema.sql: cria as tabelas, sem dados)
 // Alternativa sem terminal: colar db/banco_completo.sql no SQL Editor do Supabase.
 require('dotenv').config({ path: require('path').resolve(__dirname, '..', '.env') });
 const fs = require('fs');

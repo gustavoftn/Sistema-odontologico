@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "db:criar": "node scripts/run-sql.js db/schema.sql db/seed.sql"
+    "db:criar": "node scripts/run-sql.js db/schema.sql"
   },
   "engines": {
     "node": ">=18"

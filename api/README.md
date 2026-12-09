@@ -32,7 +32,7 @@ Abra o `.env` e preencha:
 - `LOGIN_USUARIO` e `LOGIN_SENHA`: o login que a clínica vai usar no sistema.
 
 ```bash
-# 3. Criar as tabelas, as regras e os dados fictícios no Supabase
+# 3. Criar as tabelas e as regras no Supabase (o banco começa vazio)
 npm run db:criar
 #    (alternativa sem terminal: Supabase → SQL Editor → cole db/banco_completo.sql → Run)
 
@@ -40,11 +40,16 @@ npm run db:criar
 npm start
 ```
 
+4. **Cadastre os dentistas da clínica**: o sistema ainda não tem tela para isso.
+   No Supabase → SQL Editor, abra `db/profissionais.sql`, troque nome e CRO e rode.
+   Os pacientes são cadastrados pela própria tela de Pacientes.
+
 Abra **http://localhost:3000**: vai aparecer a tela de login.
 
-> ⚠ `npm run db:criar` **apaga e recria** as 5 tabelas do consultório
-> (`paciente`, `profissional`, `consulta`, `prontuario`, `evolucao_clinica`).
-> Use para começar do zero, não com dados reais. Outras tabelas do projeto não são tocadas.
+> ⚠ `npm run db:criar` (e o `banco_completo.sql`) **apaga e recria** as 5 tabelas do
+> consultório (`paciente`, `profissional`, `consulta`, `prontuario`, `evolucao_clinica`).
+> Rode só na instalação. **Nunca rode de novo depois que a clínica tiver dados reais.**
+> Outras tabelas do projeto Supabase não são tocadas.
 
 ## Testes rápidos
 
@@ -76,9 +81,9 @@ sem fuso (`2026-12-10 08:00:00`) e "agora" é calculado no fuso de `DB_TIMEZONE`
 api/
 ├── db/
 │   ├── schema.sql        tabelas, restrições, gatilhos e segurança (segue o DER)
-│   ├── seed.sql          dados fictícios
-│   ├── banco_completo.sql schema + seed num arquivo só (para o SQL Editor do Supabase)
-│   └── relatorios.sql    SQL dos dois relatórios, com resultado esperado
+│   ├── banco_completo.sql o mesmo schema, pronto para colar no SQL Editor do Supabase
+│   ├── profissionais.sql modelo para cadastrar os dentistas da clínica
+│   └── relatorios.sql    SQL dos dois relatórios
 ├── scripts/run-sql.js    usado pelo "npm run db:criar"
 ├── src/
 │   ├── server.js         sobe o servidor

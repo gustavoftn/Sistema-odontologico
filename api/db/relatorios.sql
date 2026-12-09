@@ -22,13 +22,6 @@ SELECT c.inicio::date AS dia,
  GROUP BY c.inicio::date
  ORDER BY dia;
 
--- Resultado esperado com os dados do seed.sql (01/10 a 31/12/2026):
--- dia         confirmadas realizadas canceladas total
--- 2026-10-01  0           1          0          1
--- 2026-10-15  0           1          0          1
--- 2026-10-20  0           0          1          1
--- 2026-11-03  0           1          0          1
--- 2026-12-10  2           0          0          2
 
 
 -- -----------------------------------------------------------------------------
@@ -49,8 +42,3 @@ SELECT pf.nome AS profissional,
  GROUP BY pf.id, pf.nome, pf.cro, COALESCE(c.motivo, 'Sem motivo informado')
  ORDER BY pf.nome, atendimentos DESC, motivo;
 
--- Resultado esperado com os dados do seed.sql:
--- profissional             cro            motivo                         atendimentos pacientes
--- Dr. Rafael Souza         CRO-MG 23456   Restauração                    1            1
--- Dra. Cláudia Alvarenga   CRO-MG 12345   Consulta Inicial / Avaliação   1            1
--- Dra. Cláudia Alvarenga   CRO-MG 12345   Profilaxia / Limpeza           1            1
