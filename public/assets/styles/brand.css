@@ -47,27 +47,6 @@
   --shadow-card:0 2px 10px rgba(30,41,51,.06);
 }
 
-/* ════════ MARCA D'ÁGUA ════════
-   Elemento gráfico circular transparente atrás de todas as telas. */
-.brand-watermark{
-  position:fixed;
-  bottom:-160px;
-  right:-140px;
-  width:620px;
-  height:620px;
-  background:url('../images/logo-simbolo.png') no-repeat center/contain;
-  opacity:.05;
-  pointer-events:none;
-  z-index:0;
-  user-select:none;
-}
-.brand-watermark.top-left{
-  top:-180px;
-  left:-150px;
-  bottom:auto;
-  right:auto;
-}
-
 /* ════════ LOGOTIPO COMPLETO (símbolo + texto) ════════ */
 .brand-logo{
   display:flex;
