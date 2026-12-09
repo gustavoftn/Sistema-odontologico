@@ -1,0 +1,17 @@
+{
+  "name": "sistema-odontologico",
+  "private": true,
+  "description": "Sistema Odontológico: telas (public/) + API Express (backend/) com banco no Supabase",
+  "workspaces": ["backend"],
+  "scripts": {
+    "start": "npm start -w backend",
+    "dev": "npm run dev -w backend",
+    "db:criar": "npm run db:criar -w backend"
+  },
+  "engines": { "node": "22.x" },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "pg": "^8.23.1"
+  }
+}

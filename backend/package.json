@@ -1,20 +1,20 @@
 {
   "name": "odontologico-api",
   "version": "1.0.0",
-  "description": "API REST do Sistema Odontológico (Node.js + Express + MySQL)",
+  "description": "API REST do Sistema Odontológico (Node.js + Express + PostgreSQL/Supabase)",
   "main": "src/server.js",
   "private": true,
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "db:criar": "node scripts/run-sql.js db/schema.sql db/seed.sql"
+    "db:criar": "node scripts/run-sql.js db/schema.sql"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "dependencies": {
     "dotenv": "^16.4.5",
     "express": "^4.21.1",
-    "mysql2": "^3.11.3"
+    "pg": "^8.23.1"
   }
 }

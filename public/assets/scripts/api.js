@@ -12,13 +12,50 @@
 (function () {
   const BASE = '/api';
   const TOKEN_KEY = 'odonto_token';
+  const REFRESH_KEY = 'odonto_refresh';
+
+  function limparSessao() {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(REFRESH_KEY);
+    localStorage.removeItem('usuarioLogado');
+  }
+
+  function guardarSessao(r) {
+    localStorage.setItem(TOKEN_KEY, r.token);
+    if (r.refresh_token) localStorage.setItem(REFRESH_KEY, r.refresh_token);
+    localStorage.setItem('usuarioLogado', r.usuario);
+  }
+
+  // O token do Supabase vale ~1 hora. Quando vence, pede outro com o refresh
+  // token, sem a pessoa digitar a senha de novo. Várias requisições ao mesmo
+  // tempo esperam a mesma renovação.
+  let renovando = null;
+  function renovarSessao() {
+    const refresh = localStorage.getItem(REFRESH_KEY);
+    if (!refresh) return Promise.resolve(false);
+    if (!renovando) {
+      renovando = fetch(BASE + '/renovar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ refresh_token: refresh }),
+      })
+        .then(async (res) => {
+          if (!res.ok) return false;
+          guardarSessao(await res.json());
+          return true;
+        })
+        .catch(() => false)
+        .finally(() => { renovando = null; });
+    }
+    return renovando;
+  }
 
   // Páginas internas exigem login: sem token, volta para a tela de login.
   if (!/login\.html$/i.test(location.pathname) && !localStorage.getItem(TOKEN_KEY)) {
     location.replace('login.html');
   }
 
-  async function request(method, path, body, query) {
+  async function request(method, path, body, query, jaRenovou = false) {
     const qs = query
       ? '?' + new URLSearchParams(Object.entries(query).filter(([, v]) => v !== undefined && v !== null && v !== '')).toString()
       : '';
@@ -39,7 +76,8 @@
     }
 
     if (res.status === 401 && !path.startsWith('/login')) {
-      localStorage.removeItem(TOKEN_KEY);
+      if (!jaRenovou && await renovarSessao()) return request(method, path, body, query, true);
+      limparSessao();
       if (!/login\.html$/i.test(location.pathname)) location.href = 'login.html';
     }
     if (res.status === 204) return null;
@@ -62,16 +100,15 @@
 
   window.API = {
     // ─── Sessão ──────────────────────────────────────────────────────────────
+    // usuario = e-mail cadastrado no Supabase Auth
     async login(usuario, senha) {
       const r = await post('/login', { usuario, senha });
-      localStorage.setItem(TOKEN_KEY, r.token);
-      localStorage.setItem('usuarioLogado', r.usuario);
+      guardarSessao(r);
       return r;
     },
     async logout() {
       try { await post('/logout'); } finally {
-        localStorage.removeItem(TOKEN_KEY);
-        localStorage.removeItem('usuarioLogado');
+        limparSessao();
       }
     },
     estaLogado: () => Boolean(localStorage.getItem(TOKEN_KEY)),
@@ -91,7 +128,11 @@
 
     // ─── Profissionais ───────────────────────────────────────────────────────
     profissionais: {
-      listar: (filtros = {}) => get('/profissionais', filtros),
+      listar: (filtros = {}) => get('/profissionais', filtros),          // { ativo: 'true'|'false'|'todos' }
+      criar: (dados) => post('/profissionais', dados),                   // { nome, cro }
+      atualizar: (id, dados) => put(`/profissionais/${id}`, dados),      // { nome, cro }
+      inativar: (id) => patch(`/profissionais/${id}/ativo`, { ativo: false }),
+      reativar: (id) => patch(`/profissionais/${id}/ativo`, { ativo: true }),
     },
 
     // ─── Consultas ───────────────────────────────────────────────────────────

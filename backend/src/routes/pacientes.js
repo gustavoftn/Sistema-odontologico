@@ -1,6 +1,6 @@
 // Rotas de pacientes: cadastro, busca, edição, inativação e exclusão definitiva.
 const express = require('express');
-const { pool, withTransaction } = require('../db');
+const { pool, withTransaction, AGORA } = require('../db');
 const {
   HttpError, asyncHandler, parseId, requiredText, optionalText, optionalCpf, optionalDate, toBoolean,
 } = require('../utils/http');
@@ -29,7 +29,7 @@ function lerCorpo(body = {}) {
 }
 
 async function buscarPorId(conn, id) {
-  const [rows] = await conn.query(`${SELECT_PACIENTE} WHERE p.id = ?`, [id]);
+  const { rows } = await conn.query(`${SELECT_PACIENTE} WHERE p.id = $1`, [id]);
   if (!rows.length) throw new HttpError(404, 'Paciente não encontrado.');
   return formatar(rows[0]);
 }
@@ -42,24 +42,25 @@ router.get('/', asyncHandler(async (req, res) => {
 
   const ativo = req.query.ativo ?? 'true';
   if (ativo !== 'todos') {
-    where.push('p.ativo = ?');
     params.push(toBoolean(ativo, 'ativo'));
+    where.push(`p.ativo = $${params.length}`);
   }
 
   const busca = (req.query.busca || '').trim();
   if (busca) {
     const digitos = busca.replace(/\D/g, '');
     if (digitos.length >= 3 && /^[\d.\-\s]+$/.test(busca)) {
-      where.push("REPLACE(REPLACE(p.cpf, '.', ''), '-', '') LIKE ?");
       params.push(`%${digitos}%`);
+      where.push(`REPLACE(REPLACE(p.cpf, '.', ''), '-', '') LIKE $${params.length}`);
     } else {
-      where.push('p.nome LIKE ?');
+      // ILIKE: sem diferenciar maiúsculas/minúsculas (como o MySQL fazia).
       params.push(`%${busca}%`);
+      where.push(`p.nome ILIKE $${params.length}`);
     }
   }
 
   const sql = `${SELECT_PACIENTE} ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY p.nome`;
-  const [rows] = await pool.query(sql, params);
+  const { rows } = await pool.query(sql, params);
   res.json(rows.map(formatar));
 }));
 
@@ -72,12 +73,12 @@ router.get('/:id', asyncHandler(async (req, res) => {
 router.post('/', asyncHandler(async (req, res) => {
   const p = lerCorpo(req.body);
   const criado = await withTransaction(async (conn) => {
-    const [r] = await conn.query(
-      'INSERT INTO paciente (nome, cpf, data_nascimento, telefone, ativo) VALUES (?, ?, ?, ?, TRUE)',
+    const { rows: [novo] } = await conn.query(
+      'INSERT INTO paciente (nome, cpf, data_nascimento, telefone, ativo) VALUES ($1, $2, $3, $4, TRUE) RETURNING id',
       [p.nome, p.cpf, p.data_nascimento, p.telefone],
     );
-    await conn.query('INSERT INTO prontuario (paciente_id) VALUES (?)', [r.insertId]);
-    return buscarPorId(conn, r.insertId);
+    await conn.query(`INSERT INTO prontuario (paciente_id, criado_em) VALUES ($1, ${AGORA})`, [novo.id]);
+    return buscarPorId(conn, novo.id);
   });
   res.status(201).json(criado);
 }));
@@ -86,11 +87,11 @@ router.post('/', asyncHandler(async (req, res) => {
 router.put('/:id', asyncHandler(async (req, res) => {
   const id = parseId(req.params.id);
   const p = lerCorpo(req.body);
-  const [r] = await pool.query(
-    'UPDATE paciente SET nome = ?, cpf = ?, data_nascimento = ?, telefone = ? WHERE id = ?',
+  const r = await pool.query(
+    'UPDATE paciente SET nome = $1, cpf = $2, data_nascimento = $3, telefone = $4 WHERE id = $5',
     [p.nome, p.cpf, p.data_nascimento, p.telefone, id],
   );
-  if (!r.affectedRows) throw new HttpError(404, 'Paciente não encontrado.');
+  if (!r.rowCount) throw new HttpError(404, 'Paciente não encontrado.');
   res.json(await buscarPorId(pool, id));
 }));
 
@@ -98,8 +99,8 @@ router.put('/:id', asyncHandler(async (req, res) => {
 router.patch('/:id/ativo', asyncHandler(async (req, res) => {
   const id = parseId(req.params.id);
   const ativo = toBoolean(req.body?.ativo, 'ativo');
-  const [r] = await pool.query('UPDATE paciente SET ativo = ? WHERE id = ?', [ativo, id]);
-  if (!r.affectedRows) throw new HttpError(404, 'Paciente não encontrado.');
+  const r = await pool.query('UPDATE paciente SET ativo = $1 WHERE id = $2', [ativo, id]);
+  if (!r.rowCount) throw new HttpError(404, 'Paciente não encontrado.');
   res.json(await buscarPorId(pool, id));
 }));
 
@@ -108,18 +109,19 @@ router.patch('/:id/ativo', asyncHandler(async (req, res) => {
 router.delete('/:id', asyncHandler(async (req, res) => {
   const id = parseId(req.params.id);
   const resumo = await withTransaction(async (conn) => {
-    const [[existe]] = await conn.query('SELECT id FROM paciente WHERE id = ? FOR UPDATE', [id]);
+    const { rows: [existe] } = await conn.query('SELECT id FROM paciente WHERE id = $1 FOR UPDATE', [id]);
     if (!existe) throw new HttpError(404, 'Paciente não encontrado.');
 
-    const [ev] = await conn.query(
-      `DELETE e FROM evolucao_clinica e
-         JOIN prontuario pr ON pr.id = e.prontuario_id
-        WHERE pr.paciente_id = ?`, [id],
+    const ev = await conn.query(
+      `DELETE FROM evolucao_clinica e
+        USING prontuario pr
+        WHERE pr.id = e.prontuario_id
+          AND pr.paciente_id = $1`, [id],
     );
-    const [co] = await conn.query('DELETE FROM consulta WHERE paciente_id = ?', [id]);
-    const [pr] = await conn.query('DELETE FROM prontuario WHERE paciente_id = ?', [id]);
-    await conn.query('DELETE FROM paciente WHERE id = ?', [id]);
-    return { evolucoes: ev.affectedRows, consultas: co.affectedRows, prontuarios: pr.affectedRows };
+    const co = await conn.query('DELETE FROM consulta WHERE paciente_id = $1', [id]);
+    const pr = await conn.query('DELETE FROM prontuario WHERE paciente_id = $1', [id]);
+    await conn.query('DELETE FROM paciente WHERE id = $1', [id]);
+    return { evolucoes: ev.rowCount, consultas: co.rowCount, prontuarios: pr.rowCount };
   });
   res.json({ mensagem: 'Paciente excluído definitivamente.', removidos: resumo });
 }));
@@ -127,7 +129,7 @@ router.delete('/:id', asyncHandler(async (req, res) => {
 // GET /api/pacientes/:id/prontuario  — atalho: prontuário + evoluções do paciente.
 router.get('/:id/prontuario', asyncHandler(async (req, res) => {
   const id = parseId(req.params.id);
-  const [[pr]] = await pool.query('SELECT id FROM prontuario WHERE paciente_id = ?', [id]);
+  const { rows: [pr] } = await pool.query('SELECT id FROM prontuario WHERE paciente_id = $1', [id]);
   if (!pr) throw new HttpError(404, 'Paciente sem prontuário (ou paciente inexistente).');
   res.json(await carregarProntuario(pool, pr.id));
 }));
@@ -137,8 +139,10 @@ router.get('/:id/prontuario', asyncHandler(async (req, res) => {
 router.post('/:id/prontuario', asyncHandler(async (req, res) => {
   const id = parseId(req.params.id);
   await buscarPorId(pool, id);
-  const [r] = await pool.query('INSERT INTO prontuario (paciente_id) VALUES (?)', [id]);
-  res.status(201).json(await carregarProntuario(pool, r.insertId));
+  const { rows: [novo] } = await pool.query(
+    `INSERT INTO prontuario (paciente_id, criado_em) VALUES ($1, ${AGORA}) RETURNING id`, [id],
+  );
+  res.status(201).json(await carregarProntuario(pool, novo.id));
 }));
 
 module.exports = router;

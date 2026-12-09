@@ -1,4 +1,4 @@
-// Ferramentas comuns às rotas: erros HTTP, validação e tradução de erros do MySQL.
+// Ferramentas comuns às rotas: erros HTTP, validação e tradução de erros do PostgreSQL (Supabase).
 
 class HttpError extends Error {
   constructor(status, message, detalhes) {
@@ -57,7 +57,7 @@ function optionalDate(value, campo) {
 }
 
 // Aceita "2026-12-10T08:00", "2026-12-10 08:00" ou com segundos.
-// Devolve "2026-12-10 08:00:00" (formato DATETIME do MySQL), sem fuso horário.
+// Devolve "2026-12-10 08:00:00" (formato TIMESTAMP do banco), sem fuso horário.
 function requiredDateTime(value, campo) {
   const m = typeof value === 'string' && value.trim().match(/^(\d{4}-\d{2}-\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?$/);
   if (!m || !isRealDate(m[1]) || Number(m[2]) > 23 || Number(m[3]) > 59 || Number(m[4] || 0) > 59) {
@@ -95,35 +95,42 @@ function errorHandler(err, req, res, _next) {
     return res.status(400).json({ erro: 'JSON inválido no corpo da requisição.' });
   }
 
-  // Erros vindos do MySQL
-  switch (err.errno) {
-    case 1062: { // UNIQUE
-      const msg = /cpf/i.test(err.message) ? 'Já existe paciente com este CPF.'
-        : /cro/i.test(err.message) ? 'Já existe profissional com este CRO.'
-        : /prontuario_paciente/i.test(err.message) ? 'Este paciente já possui prontuário.'
+  // Erros vindos do PostgreSQL (códigos SQLSTATE)
+  switch (err.code) {
+    case '23505': { // UNIQUE
+      const qual = `${err.constraint || ''} ${err.detail || ''}`;
+      const msg = /cpf/i.test(qual) ? 'Já existe paciente com este CPF.'
+        : /cro/i.test(qual) ? 'Já existe profissional com este CRO.'
+        : /prontuario_paciente/i.test(qual) ? 'Este paciente já possui prontuário.'
         : 'Registro duplicado.';
       return res.status(409).json({ erro: msg });
     }
-    case 1644: // SIGNAL de gatilho (regras do DER)
-      return res.status(409).json({ erro: err.sqlMessage || err.message });
-    case 1451: // FK impedindo exclusão
-      return res.status(409).json({ erro: 'Registro está em uso por outros dados.' });
-    case 1452: // FK inexistente
+    case 'P0001': // RAISE EXCEPTION de gatilho (regras do DER)
+      return res.status(409).json({ erro: err.message });
+    case '23503': // FK
+      // Exclusão bloqueada ("still referenced") x referência a registro inexistente.
+      if (/still referenced|ainda é referenciad/i.test(`${err.detail} ${err.message}`)) {
+        return res.status(409).json({ erro: 'Registro está em uso por outros dados.' });
+      }
       return res.status(400).json({ erro: 'Registro relacionado não existe.' });
-    case 3819: // CHECK
-      return res.status(400).json({ erro: 'Dados violam uma regra do banco.', detalhes: err.sqlMessage });
-    case 1045: case 1049: case 2002: case 2003:
-      console.error('Falha de conexão com o MySQL:', err.message);
-      return res.status(503).json({ erro: 'Banco de dados indisponível. Verifique o .env e se o MySQL está rodando.' });
+    case '23514': // CHECK
+      return res.status(400).json({ erro: 'Dados violam uma regra do banco.', detalhes: err.constraint || err.message });
+    case '28P01': case '28000': case '3D000': case '08001': case '08006':
+    case 'ECONNREFUSED': case 'ENOTFOUND': case 'ETIMEDOUT': case 'ECONNRESET': case 'EAI_AGAIN':
+      return bancoIndisponivel(res, err);
     default:
-      if (err.code === 'ECONNREFUSED') {
-        console.error('Falha de conexão com o MySQL:', err.message);
-        return res.status(503).json({ erro: 'Banco de dados indisponível. Verifique o .env e se o MySQL está rodando.' });
+      if (/DATABASE_URL|connect|Connection terminated|SASL|password must be a string/i.test(err.message || '') && !err.code) {
+        return bancoIndisponivel(res, err);
       }
   }
 
   console.error(err);
   return res.status(500).json({ erro: 'Erro interno no servidor.' });
+}
+
+function bancoIndisponivel(res, err) {
+  console.error('Falha de conexão com o banco (Supabase):', err.message);
+  return res.status(503).json({ erro: 'Banco de dados indisponível. Verifique a DATABASE_URL no .env e se o projeto Supabase está ativo.' });
 }
 
 module.exports = {

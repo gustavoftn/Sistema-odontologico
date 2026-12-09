@@ -1,6 +1,6 @@
 // Rotas de consultas: agenda, marcação, remarcação, cancelamento e histórico.
 const express = require('express');
-const { pool, withTransaction } = require('../db');
+const { pool, withTransaction, AGORA } = require('../db');
 const {
   HttpError, asyncHandler, parseId, optionalId, optionalText, optionalDate, requiredDateTime, addMinutes,
 } = require('../utils/http');
@@ -32,7 +32,7 @@ function formatar(r) {
 }
 
 async function buscarPorId(conn, id) {
-  const [rows] = await conn.query(`${SELECT_CONSULTA} WHERE c.id = ?`, [id]);
+  const { rows } = await conn.query(`${SELECT_CONSULTA} WHERE c.id = $1`, [id]);
   if (!rows.length) throw new HttpError(404, 'Consulta não encontrada.');
   return formatar(rows[0]);
 }
@@ -57,6 +57,7 @@ function lerPeriodo(body = {}) {
 }
 
 // Monta WHERE a partir dos filtros comuns de listagem.
+// "add" guarda o valor e devolve o marcador ($1, $2, ...) do PostgreSQL.
 function filtros(query) {
   const where = [];
   const params = [];
@@ -65,38 +66,40 @@ function filtros(query) {
   const ate = optionalDate(query.ate, 'ate');
   const pacienteId = optionalId(query.paciente_id, 'paciente_id');
   const profissionalId = optionalId(query.profissional_id, 'profissional_id');
+  const add = (v) => { params.push(v); return `$${params.length}`; };
 
-  if (data) { where.push('c.inicio >= ? AND c.inicio < ? + INTERVAL 1 DAY'); params.push(data, data); }
-  if (de) { where.push('c.inicio >= ?'); params.push(de); }
-  if (ate) { where.push('c.inicio < ? + INTERVAL 1 DAY'); params.push(ate); }
-  if (pacienteId) { where.push('c.paciente_id = ?'); params.push(pacienteId); }
-  if (profissionalId) { where.push('c.profissional_id = ?'); params.push(profissionalId); }
-  return { where, params };
+  if (data) { const d = add(data); where.push(`c.inicio >= ${d}::date AND c.inicio < ${d}::date + 1`); }
+  if (de) where.push(`c.inicio >= ${add(de)}::date`);
+  if (ate) where.push(`c.inicio < ${add(ate)}::date + 1`);
+  if (pacienteId) where.push(`c.paciente_id = ${add(pacienteId)}`);
+  if (profissionalId) where.push(`c.profissional_id = ${add(profissionalId)}`);
+  return { where, params, add };
 }
 
 // Regras para marcar/remarcar: paciente e profissional ativos, sem sobreposição.
 // O SELECT ... FOR UPDATE no profissional serializa marcações concorrentes
 // para o mesmo profissional (duas pessoas não pegam o mesmo horário).
 async function validarAgenda(conn, { pacienteId, profissionalId, inicio, fim, ignorarConsultaId = null }) {
-  const [[pac]] = await conn.query('SELECT id, ativo FROM paciente WHERE id = ?', [pacienteId]);
+  const { rows: [pac] } = await conn.query('SELECT id, ativo FROM paciente WHERE id = $1', [pacienteId]);
   if (!pac) throw new HttpError(400, 'Paciente não encontrado.');
   if (!pac.ativo) throw new HttpError(400, 'Paciente inativo não pode ter consultas marcadas.');
 
-  const [[prof]] = await conn.query('SELECT id, ativo FROM profissional WHERE id = ? FOR UPDATE', [profissionalId]);
+  const { rows: [prof] } = await conn.query('SELECT id, ativo FROM profissional WHERE id = $1 FOR UPDATE', [profissionalId]);
   if (!prof) throw new HttpError(400, 'Profissional não encontrado.');
   if (!prof.ativo) throw new HttpError(400, 'Profissional inativo não pode receber consultas.');
 
-  const [[passado]] = await conn.query('SELECT ? < NOW() AS noPassado', [inicio]);
+  // AGORA = agora no fuso da clínica (DB_TIMEZONE).
+  const { rows: [passado] } = await conn.query(`SELECT $1::timestamp < ${AGORA} AS "noPassado"`, [inicio]);
   if (passado.noPassado) throw new HttpError(400, 'Não é possível marcar consulta em horário que já passou.');
 
-  const [conflitos] = await conn.query(
+  const { rows: conflitos } = await conn.query(
     `${SELECT_CONSULTA}
-      WHERE c.profissional_id = ?
+      WHERE c.profissional_id = $1
         AND c.status <> 'Cancelada'
-        AND c.inicio < ? AND c.fim > ?
-        AND (? IS NULL OR c.id <> ?)
+        AND c.inicio < $2::timestamp AND c.fim > $3::timestamp
+        AND ($4::int IS NULL OR c.id <> $4)
       LIMIT 1`,
-    [profissionalId, fim, inicio, ignorarConsultaId, ignorarConsultaId],
+    [profissionalId, fim, inicio, ignorarConsultaId],
   );
   if (conflitos.length) {
     const c = formatar(conflitos[0]);
@@ -108,14 +111,13 @@ async function validarAgenda(conn, { pacienteId, profissionalId, inicio, fim, ig
 
 // GET /api/consultas?data=2026-12-10&de=&ate=&paciente_id=&profissional_id=&status=Confirmada
 router.get('/', asyncHandler(async (req, res) => {
-  const { where, params } = filtros(req.query);
+  const { where, params, add } = filtros(req.query);
   if (req.query.status) {
     if (!STATUS.includes(req.query.status)) throw new HttpError(400, `status deve ser: ${STATUS.join(', ')}.`);
-    where.push('c.status = ?');
-    params.push(req.query.status);
+    where.push(`c.status = ${add(req.query.status)}`);
   }
   const sql = `${SELECT_CONSULTA} ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY c.inicio`;
-  const [rows] = await pool.query(sql, params);
+  const { rows } = await pool.query(sql, params);
   res.json(rows.map(formatar));
 }));
 
@@ -124,7 +126,7 @@ router.get('/', asyncHandler(async (req, res) => {
 router.get('/historico', asyncHandler(async (req, res) => {
   const { where, params } = filtros(req.query);
   where.push("c.status = 'Realizada'");
-  const [rows] = await pool.query(`${SELECT_CONSULTA} WHERE ${where.join(' AND ')} ORDER BY c.inicio DESC`, params);
+  const { rows } = await pool.query(`${SELECT_CONSULTA} WHERE ${where.join(' AND ')} ORDER BY c.inicio DESC`, params);
   res.json(rows.map(formatar));
 }));
 
@@ -144,12 +146,13 @@ router.post('/', asyncHandler(async (req, res) => {
 
   const criada = await withTransaction(async (conn) => {
     await validarAgenda(conn, { pacienteId, profissionalId, inicio, fim });
-    const [r] = await conn.query(
+    const { rows: [nova] } = await conn.query(
       `INSERT INTO consulta (inicio, fim, status, motivo, paciente_id, profissional_id)
-       VALUES (?, ?, 'Confirmada', ?, ?, ?)`,
+       VALUES ($1, $2, 'Confirmada', $3, $4, $5)
+       RETURNING id`,
       [inicio, fim, motivo, pacienteId, profissionalId],
     );
-    return buscarPorId(conn, r.insertId);
+    return buscarPorId(conn, nova.id);
   });
   res.status(201).json(criada);
 }));
@@ -162,7 +165,7 @@ router.put('/:id', asyncHandler(async (req, res) => {
   const { inicio, fim } = lerPeriodo(body);
 
   const atualizada = await withTransaction(async (conn) => {
-    const [[atual]] = await conn.query('SELECT * FROM consulta WHERE id = ? FOR UPDATE', [id]);
+    const { rows: [atual] } = await conn.query('SELECT * FROM consulta WHERE id = $1 FOR UPDATE', [id]);
     if (!atual) throw new HttpError(404, 'Consulta não encontrada.');
     if (atual.status !== 'Confirmada') throw new HttpError(409, `Consulta ${atual.status.toLowerCase()} não pode ser remarcada.`);
 
@@ -171,7 +174,7 @@ router.put('/:id', asyncHandler(async (req, res) => {
 
     await validarAgenda(conn, { pacienteId: atual.paciente_id, profissionalId, inicio, fim, ignorarConsultaId: id });
     await conn.query(
-      'UPDATE consulta SET inicio = ?, fim = ?, profissional_id = ?, motivo = ? WHERE id = ?',
+      'UPDATE consulta SET inicio = $1, fim = $2, profissional_id = $3, motivo = $4 WHERE id = $5',
       [inicio, fim, profissionalId, motivo, id],
     );
     return buscarPorId(conn, id);
@@ -187,12 +190,14 @@ router.patch('/:id/status', asyncHandler(async (req, res) => {
   if (!['Cancelada', 'Realizada'].includes(novo)) throw new HttpError(400, 'status deve ser Cancelada ou Realizada.');
 
   const atualizada = await withTransaction(async (conn) => {
-    const [[atual]] = await conn.query('SELECT status, inicio <= NOW() AS jaComecou FROM consulta WHERE id = ? FOR UPDATE', [id]);
+    const { rows: [atual] } = await conn.query(
+      `SELECT status, inicio <= ${AGORA} AS "jaComecou" FROM consulta WHERE id = $1 FOR UPDATE`, [id],
+    );
     if (!atual) throw new HttpError(404, 'Consulta não encontrada.');
     if (atual.status !== 'Confirmada') throw new HttpError(409, `Consulta já está ${atual.status.toLowerCase()}.`);
     if (novo === 'Realizada' && !atual.jaComecou) throw new HttpError(409, 'Consulta futura não pode ser marcada como realizada.');
 
-    await conn.query('UPDATE consulta SET status = ? WHERE id = ?', [novo, id]);
+    await conn.query('UPDATE consulta SET status = $1 WHERE id = $2', [novo, id]);
     return buscarPorId(conn, id);
   });
   res.json(atualizada);
