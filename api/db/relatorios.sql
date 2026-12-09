@@ -1,27 +1,25 @@
 -- =============================================================================
 -- Consultas SQL dos dois relatórios (Pessoa 4).
--- Para testar no MySQL Workbench: troque as datas e rode cada SELECT.
--- A API usa as mesmas consultas em src/routes/relatorios.js, com "?" no lugar
+-- Para testar no Supabase (SQL Editor): troque as datas e rode cada SELECT.
+-- A API usa as mesmas consultas em src/routes/relatorios.js, com $1, $2... no lugar
 -- dos valores fixos.
 -- =============================================================================
-USE odontologico;
-
 -- -----------------------------------------------------------------------------
 -- Relatório 1 — Consultas por período, com totais por status (por dia)
 -- Pergunta que responde: quantas consultas tivemos em cada dia do período e
 -- quantas foram realizadas, ficaram confirmadas ou foram canceladas?
 -- Filtros: período (inicio) e, opcionalmente, profissional.
 -- -----------------------------------------------------------------------------
-SELECT DATE(c.inicio) AS dia,
+SELECT c.inicio::date AS dia,
        SUM(CASE WHEN c.status = 'Confirmada' THEN 1 ELSE 0 END) AS confirmadas,
        SUM(CASE WHEN c.status = 'Realizada'  THEN 1 ELSE 0 END) AS realizadas,
        SUM(CASE WHEN c.status = 'Cancelada'  THEN 1 ELSE 0 END) AS canceladas,
        COUNT(*) AS total
   FROM consulta c
  WHERE c.inicio >= '2026-10-01'
-   AND c.inicio <  '2026-12-31' + INTERVAL 1 DAY
+   AND c.inicio <  DATE '2026-12-31' + 1
    -- AND c.profissional_id = 1
- GROUP BY DATE(c.inicio)
+ GROUP BY c.inicio::date
  ORDER BY dia;
 
 -- Resultado esperado com os dados do seed.sql (01/10 a 31/12/2026):
@@ -47,7 +45,7 @@ SELECT pf.nome AS profissional,
   JOIN profissional pf ON pf.id = c.profissional_id
  WHERE c.status = 'Realizada'
    AND c.inicio >= '2026-10-01'
-   AND c.inicio <  '2026-12-31' + INTERVAL 1 DAY
+   AND c.inicio <  DATE '2026-12-31' + 1
  GROUP BY pf.id, pf.nome, pf.cro, COALESCE(c.motivo, 'Sem motivo informado')
  ORDER BY pf.nome, atendimentos DESC, motivo;
 

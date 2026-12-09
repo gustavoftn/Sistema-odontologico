@@ -25,7 +25,7 @@ envia o token e trata erros. Exemplo: `await API.pacientes.listar({ busca: 'ana'
 | 401 | Sem login ou sessão expirada (o `api.js` volta para o login sozinho) |
 | 404 | Registro não existe |
 | 409 | Conflito com uma regra: CPF repetido, horário ocupado, status que não pode mudar |
-| 503 | MySQL fora do ar ou `.env` errado |
+| 503 | Banco (Supabase) fora do ar ou `DATABASE_URL` errada no `.env` |
 
 ---
 

@@ -1,5 +1,5 @@
 // Rotas dos relatórios (Pessoa 4). As mesmas consultas, prontas para rodar
-// no MySQL Workbench, estão em db/relatorios.sql.
+// no SQL Editor do Supabase, estão em db/relatorios.sql.
 const express = require('express');
 const { pool } = require('../db');
 const { HttpError, asyncHandler, optionalDate, optionalId } = require('../utils/http');
@@ -20,18 +20,18 @@ function lerFiltros(query) {
 router.get('/consultas-por-periodo', asyncHandler(async (req, res) => {
   const { de, ate, profissionalId } = lerFiltros(req.query);
 
-  const [porDia] = await pool.query(
-    `SELECT DATE(c.inicio) AS dia,
+  const { rows: porDia } = await pool.query(
+    `SELECT c.inicio::date AS dia,
             SUM(CASE WHEN c.status = 'Confirmada' THEN 1 ELSE 0 END) AS confirmadas,
             SUM(CASE WHEN c.status = 'Realizada'  THEN 1 ELSE 0 END) AS realizadas,
             SUM(CASE WHEN c.status = 'Cancelada'  THEN 1 ELSE 0 END) AS canceladas,
             COUNT(*) AS total
        FROM consulta c
-      WHERE c.inicio >= ? AND c.inicio < ? + INTERVAL 1 DAY
-        AND (? IS NULL OR c.profissional_id = ?)
-      GROUP BY DATE(c.inicio)
+      WHERE c.inicio >= $1::date AND c.inicio < $2::date + 1
+        AND ($3::int IS NULL OR c.profissional_id = $3)
+      GROUP BY c.inicio::date
       ORDER BY dia`,
-    [de, ate, profissionalId, profissionalId],
+    [de, ate, profissionalId],
   );
 
   const dias = porDia.map((r) => ({
@@ -63,7 +63,7 @@ router.get('/consultas-por-periodo', asyncHandler(async (req, res) => {
 router.get('/atendimentos-por-profissional', asyncHandler(async (req, res) => {
   const { de, ate, profissionalId } = lerFiltros(req.query);
 
-  const [rows] = await pool.query(
+  const { rows } = await pool.query(
     `SELECT pf.id AS profissional_id, pf.nome AS profissional_nome, pf.cro,
             COALESCE(c.motivo, 'Sem motivo informado') AS motivo,
             COUNT(*) AS atendimentos,
@@ -71,11 +71,11 @@ router.get('/atendimentos-por-profissional', asyncHandler(async (req, res) => {
        FROM consulta c
        JOIN profissional pf ON pf.id = c.profissional_id
       WHERE c.status = 'Realizada'
-        AND c.inicio >= ? AND c.inicio < ? + INTERVAL 1 DAY
-        AND (? IS NULL OR c.profissional_id = ?)
+        AND c.inicio >= $1::date AND c.inicio < $2::date + 1
+        AND ($3::int IS NULL OR c.profissional_id = $3)
       GROUP BY pf.id, pf.nome, pf.cro, COALESCE(c.motivo, 'Sem motivo informado')
       ORDER BY pf.nome, atendimentos DESC, motivo`,
-    [de, ate, profissionalId, profissionalId],
+    [de, ate, profissionalId],
   );
 
   // Agrupa por profissional para a tela.

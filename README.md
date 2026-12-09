@@ -1,7 +1,7 @@
 # Código-fonte do projeto
 
 - `public/` — telas (HTML, CSS, JavaScript e imagens). Todas falam com a API pelo `assets/scripts/api.js`.
-- `api/` — servidor Node.js + Express e scripts do banco MySQL.
+- `api/` — servidor Node.js + Express e scripts do banco PostgreSQL (Supabase).
 
 Para rodar o sistema, siga [`api/README.md`](api/README.md).
 O contrato das rotas e qual tela usa cada uma está em [`api/API.md`](api/API.md).

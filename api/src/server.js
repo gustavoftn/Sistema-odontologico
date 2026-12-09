@@ -10,10 +10,10 @@ app.listen(PORT, async () => {
   console.log(`Servidor rodando em http://localhost:${PORT}`);
   try {
     await pool.query('SELECT 1');
-    console.log(`MySQL conectado (banco "${process.env.DB_NAME || 'odontologico'}").`);
+    console.log('Banco conectado (Supabase / PostgreSQL).');
   } catch (err) {
-    console.error(`⚠ Não foi possível conectar ao MySQL: ${err.message}`);
-    console.error('  Confira o arquivo .env e se o banco foi criado (npm run db:criar).');
+    console.error(`⚠ Não foi possível conectar ao banco: ${err.message}`);
+    console.error('  Confira a DATABASE_URL no .env e se as tabelas foram criadas (npm run db:criar).');
   }
   if (process.env.AUTH_OBRIGATORIA === 'false') {
     console.warn('⚠ AUTH_OBRIGATORIA=false — a API está aberta sem login. Use só em testes.');
