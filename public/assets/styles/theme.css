@@ -173,7 +173,7 @@ input:focus,select:focus,textarea:focus{
 
 /* ════════ LOGIN ════════ */
 html:has(body.login-page),body.login-page{ background:var(--t-bg); }
-body.login-page .login-card{ border:1px solid var(--t-line); box-shadow:var(--shadow-soft); }
+body.login-page .login-card{ width:min(420px, calc(100vw - 40px)); border:1px solid var(--t-line); box-shadow:var(--shadow-soft); }
 body.login-page .login-welcome{ color:var(--t-ink-2); font-weight:500; font-size:15px; }
 body.login-page .brand-logo.lg .brand-mark{ width:56px; height:56px; border-radius:14px; }
 body.login-page .brand-logo.lg .brand-line2{ font-size:26px; }
