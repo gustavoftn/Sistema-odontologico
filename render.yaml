@@ -1,0 +1,25 @@
+# Hospedagem no Render (https://render.com): New > Blueprint > este repositório.
+# O mesmo servidor entrega as telas e a API. As variáveis marcadas com
+# "sync: false" são pedidas pelo painel do Render na criação (não ficam no Git).
+services:
+  - type: web
+    name: sistema-odontologico
+    runtime: node
+    plan: free
+    rootDir: api
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/saude
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: DB_TIMEZONE
+        value: America/Sao_Paulo
+      - key: AUTH_OBRIGATORIA
+        value: "true"

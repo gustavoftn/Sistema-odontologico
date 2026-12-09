@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profissionais</title>
+  <link rel="icon" href="assets/images/logo-simbolo.png">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles/brand.css">
+  <link rel="stylesheet" href="assets/styles/Historico.css">
+  <style>
+    /* Reaproveita o visual do Histórico (cards, filtros, modal). */
+    .filtros input{padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;background:var(--surface);font-size:13px;color:var(--text-primary);font-family:inherit}
+    .btn-roxo{background:var(--text-primary);color:#fff;border:none;border-radius:8px;padding:9px 16px;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
+    .btn-borda{background:var(--surface);border:1.5px solid var(--border);color:var(--text-primary);border-radius:8px;padding:7px 12px;font-weight:700;font-size:12px;cursor:pointer;font-family:inherit}
+    .modal-campo input{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:14px;color:var(--text-primary);font-family:inherit}
+    .modal-acoes{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+    .historico-card{cursor:default}
+    .historico-card.inativo{opacity:.6}
+    .toast{position:fixed;bottom:22px;right:22px;background:var(--text-primary);color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;font-weight:700;z-index:1100;opacity:0;transform:translateY(8px);transition:all .28s;pointer-events:none;max-width:320px}
+    .toast.on{opacity:1;transform:translateY(0)}
+  </style>
+</head>
+<body>
+
+  <div class="brand-watermark"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-top">
+      <div class="sb-brand brand-logo">
+        <img class="brand-mark" src="assets/images/logo-simbolo.png" alt="Centro Odontológico Claudia Alvarenga">
+        <span class="brand-text">
+          <span class="brand-line1">Centro Odontológico</span>
+          <span class="brand-line2">Claudia Alvarenga</span>
+        </span>
+      </div>
+      <button class="sb-toggle" onclick="toggleSidebar()" title="Recolher">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+    <nav class="sb-nav">
+      <a class="nav-item" href="Dashboard.html" title="Dashboard">
+        <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg></span>
+        <span class="nav-label">Dashboard</span>
+      </a>
+      <a class="nav-item" href="Marcacao.html" title="Consultas">
+        <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+        <span class="nav-label">Consultas</span>
+      </a>
+      <a class="nav-item" href="prontuario.html" title="Prontuários">
+        <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>
+        <span class="nav-label">Prontuários</span>
+      </a>
+      <a class="nav-item" href="Historico.html" title="Histórico">
+        <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg></span>
+        <span class="nav-label">Histórico</span>
+      </a>
+      <a class="nav-item" href="Relatorios.html" title="Relatórios">
+        <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
+        <span class="nav-label">Relatórios</span>
+      </a>
+      <a class="nav-item active" href="Profissionais.html" title="Profissionais">
+        <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></span>
+        <span class="nav-label">Profissionais</span>
+      </a>
+    </nav>
+    <div class="sb-bottom">
+      <a class="nav-item" href="login.html" onclick="doLogout(event)" title="Sair">
+        <span class="nav-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16,17 21,12 16,7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></span>
+        <span class="nav-label">Sair</span>
+      </a>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <span class="topbar-title">Profissionais</span>
+      <div class="topbar-right">
+        <div class="user-avatar" id="userAvatar" title="Usuário logado">C</div>
+      </div>
+    </div>
+
+    <main class="conteudo">
+      <div class="filtros">
+        <input id="filtroNome" type="text" placeholder="Buscar por nome ou CRO..." oninput="renderProfissionais()">
+        <select id="filtroAtivo" onchange="renderProfissionais()">
+          <option value="true">Ativos</option>
+          <option value="false">Inativos</option>
+          <option value="todos">Todos</option>
+        </select>
+        <button class="btn-roxo" onclick="abrirForm()">+ Novo profissional</button>
+      </div>
+
+      <div id="listaProfissionais"></div>
+
+      <div id="mensagemVazia" class="mensagem-vazia" style="display:none">
+        <p>Nenhum profissional encontrado. Cadastre os dentistas da clínica em "Novo profissional".</p>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <p>© 2026 Centro Odontológico Claudia Alvarenga. Todos os direitos reservados.</p>
+    </footer>
+  </div>
+
+  <!-- Modal de cadastro / edição -->
+  <div class="modal-overlay" id="modalProf" onclick="if(event.target===this) fecharForm()">
+    <div class="modal-conteudo">
+      <button class="modal-fechar" onclick="fecharForm()">×</button>
+      <h3 id="formTitulo">Novo profissional</h3>
+      <form id="formProf" onsubmit="salvarProfissional(event)">
+        <input type="hidden" id="profId">
+        <div class="modal-campo">
+          <label for="profNome">Nome</label>
+          <input id="profNome" maxlength="120" placeholder="Ex.: Dra. Maria Souza" required>
+        </div>
+        <div class="modal-campo">
+          <label for="profCro">CRO</label>
+          <input id="profCro" maxlength="20" placeholder="Ex.: CRO-MG 12345" required>
+        </div>
+        <div class="modal-acoes">
+          <button type="button" class="btn-borda" onclick="fecharForm()">Cancelar</button>
+          <button type="submit" class="btn-roxo" id="btnSalvar">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="assets/scripts/api.js"></script>
+  <script src="assets/scripts/helpers.js"></script>
+  <script src="assets/scripts/profissionais.js"></script>
+</body>
+</html>

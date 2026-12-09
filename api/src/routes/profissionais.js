@@ -26,6 +26,18 @@ router.post('/', asyncHandler(async (req, res) => {
   res.status(201).json({ id: novo.id, nome, cro, ativo: true });
 }));
 
+// PUT /api/profissionais/:id  { "nome": "...", "cro": "..." }  — corrige nome/CRO.
+router.put('/:id', asyncHandler(async (req, res) => {
+  const id = parseId(req.params.id);
+  const nome = requiredText(req.body?.nome, 'nome', 120);
+  const cro = requiredText(req.body?.cro, 'cro', 20);
+  const { rows: [row] } = await pool.query(
+    'UPDATE profissional SET nome = $1, cro = $2 WHERE id = $3 RETURNING id, nome, cro, ativo', [nome, cro, id],
+  );
+  if (!row) throw new HttpError(404, 'Profissional não encontrado.');
+  res.json(formatar(row));
+}));
+
 // PATCH /api/profissionais/:id/ativo  { "ativo": false }
 router.patch('/:id/ativo', asyncHandler(async (req, res) => {
   const id = parseId(req.params.id);

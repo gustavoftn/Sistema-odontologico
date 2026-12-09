@@ -29,7 +29,7 @@ Abra o `.env` e preencha:
 - `DATABASE_URL`: no painel do Supabase, clique em **Connect** → **Connection string** →
   **Session pooler**, copie a URL e troque `[YOUR-PASSWORD]` pela senha do banco
   (se esqueceu, redefina em *Project Settings → Database*);
-- `LOGIN_USUARIO` e `LOGIN_SENHA`: o login que a clínica vai usar no sistema.
+- `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY`: em *Project Settings → API*.
 
 ```bash
 # 3. Criar as tabelas e as regras no Supabase (o banco começa vazio)
@@ -40,11 +40,17 @@ npm run db:criar
 npm start
 ```
 
-4. **Cadastre os dentistas da clínica**: o sistema ainda não tem tela para isso.
-   No Supabase → SQL Editor, abra `db/profissionais.sql`, troque nome e CRO e rode.
-   Os pacientes são cadastrados pela própria tela de Pacientes.
-
 Abra **http://localhost:3000**: vai aparecer a tela de login.
+
+5. **Crie os usuários de quem vai usar o sistema** (uma conta por pessoa):
+   Supabase → *Authentication → Users → Add user → Create new user*, com e-mail, senha
+   e **Auto Confirm User** marcado. Para o nome aparecer na tela em vez do e-mail,
+   rode no SQL Editor:
+   `update auth.users set raw_user_meta_data = raw_user_meta_data || '{"nome": "Dra. Maria"}' where email = 'maria@clinica.com';`
+   Depois, em *Authentication → Sign In / Providers*, **desligue "Allow new users to sign up"**,
+   para ninguém criar conta sozinho.
+6. **Cadastre os dentistas** na tela **Profissionais** do sistema
+   (ou pelo SQL Editor com `db/profissionais.sql`).
 
 > ⚠ `npm run db:criar` (e o `banco_completo.sql`) **apaga e recria** as 5 tabelas do
 > consultório (`paciente`, `profissional`, `consulta`, `prontuario`, `evolucao_clinica`).
@@ -57,6 +63,19 @@ Abra **http://localhost:3000**: vai aparecer a tela de login.
 - Para testar as rotas no Postman/Insomnia, faça `POST /api/login` e copie o token
   para o cabeçalho `Authorization: Bearer <token>`. Também dá para colocar
   `AUTH_OBRIGATORIA=false` no `.env` enquanto testa (não deixe assim na entrega).
+
+## Colocar online (Render)
+
+O repositório já tem um `render.yaml` na raiz. No [Render](https://render.com):
+
+1. *New → Blueprint*, conecte o GitHub e escolha este repositório.
+2. Preencha as variáveis pedidas: `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`
+   (os mesmos valores do `.env`).
+3. Ao terminar, o Render mostra o endereço (`https://….onrender.com`). Pronto.
+
+No plano gratuito o servidor "dorme" depois de 15 min sem uso e o primeiro acesso
+seguinte demora uns 30–60 s para acordar. O projeto Supabase gratuito também pausa
+depois de alguns dias sem uso; reative pelo painel do Supabase.
 
 ## Horário
 
@@ -73,7 +92,9 @@ sem fuso (`2026-12-10 08:00:00`) e "agora" é calculado no fuso de `DB_TIMEZONE`
 | `getaddrinfo ENOTFOUND db.xxxx.supabase.co` | Você usou a conexão direta (só IPv6). Use a URL do **Session pooler**. |
 | `relation "paciente" does not exist` | Rode `npm run db:criar` (ou o `banco_completo.sql` no SQL Editor). |
 | `EADDRINUSE :3000` | Outra coisa usa a porta 3000. Troque `PORT` no `.env`. |
-| A tela volta sempre para o login | O token expirou (8 h) ou o servidor foi reiniciado. Entre de novo. |
+| `E-mail ou senha incorretos.` com a senha certa | O usuário não foi confirmado: no Supabase, crie-o com **Auto Confirm User** ou confirme o e-mail. |
+| `Login não configurado no servidor` | Faltam `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` no `.env` (ou nas variáveis do Render). |
+| A tela volta sempre para o login | A sessão expirou ou o usuário foi removido no Supabase. Entre de novo. |
 
 ## Estrutura
 

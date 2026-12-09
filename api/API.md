@@ -31,12 +31,20 @@ envia o token e trata erros. Exemplo: `await API.pacientes.listar({ busca: 'ana'
 
 ## Sessão
 
+O login é feito pelo **Supabase Auth**: cada pessoa da clínica tem e-mail e senha
+próprios, criados no painel do Supabase (*Authentication → Users → Add user*).
+
 ### `POST /login`
-Recebe `{ "usuario": "clinica", "senha": "..." }`
-Devolve `{ "token": "…", "usuario": "clinica", "expiraEmHoras": 8 }`
+Recebe `{ "usuario": "email@clinica.com", "senha": "..." }`
+Devolve `{ "token": "…", "refresh_token": "…", "expira_em": 1765300000, "usuario": "Nome ou e-mail", "email": "…" }`
+O `token` vale cerca de 1 hora. O nome mostrado vem do campo `nome` dos metadados do usuário, se existir.
+
+### `POST /renovar`
+Recebe `{ "refresh_token": "…" }` e devolve uma sessão nova no mesmo formato do login.
+O `api.js` faz isso sozinho quando recebe `401`, então a pessoa não precisa logar de hora em hora.
 
 ### `POST /logout`
-Encerra o token atual. Devolve `204`.
+Encerra a sessão no Supabase. Devolve `204`.
 
 ### `GET /saude`
 Diz se a API e o banco estão no ar: `{ "api": "ok", "banco": "ok" }`.
@@ -73,6 +81,7 @@ Objeto paciente:
 |---|---|---|
 | `GET /profissionais` | query: `ativo` = `true` (padrão) / `false` / `todos` | `[{ id, nome, cro, ativo }]` |
 | `POST /profissionais` | `{ nome*, cro* }` | `201` profissional |
+| `PUT /profissionais/:id` | `{ nome*, cro* }` | profissional atualizado |
 | `PATCH /profissionais/:id/ativo` | `{ "ativo": false }` | profissional |
 
 ---
@@ -162,12 +171,13 @@ Só consultas `Realizada`, agrupadas por profissional e motivo.
 
 | Tela | Responsável | Rotas |
 |---|---|---|
-| `login.html` | API (Pessoa 1) | `POST /login` |
+| `login.html` | API (Pessoa 1) | `POST /login` (e `POST /renovar` pelo `api.js`) |
 | `Dashboard.html` | — | `GET /pacientes`, `GET /consultas`, `GET /consultas/historico` |
 | `prontuario.html` | Pessoa 3 | pacientes (todas), `GET /pacientes/:id/prontuario`, `POST /prontuarios/:id/evolucoes`, `GET /profissionais`, `GET /consultas?paciente_id=` |
 | `Marcacao.html` | Pessoa 4 | `GET /consultas`, `POST /consultas`, `PATCH /consultas/:id/status`, `GET /pacientes?busca=`, `POST /pacientes`, `GET /profissionais` |
 | `Historico.html` | Pessoa 4 | `GET /consultas/historico`, `GET /pacientes/:id/prontuario` |
 | `Relatorios.html` | Pessoa 4 | `GET /relatorios/...` |
+| `Profissionais.html` | — | `GET /profissionais?ativo=todos`, `POST /profissionais`, `PUT /profissionais/:id`, `PATCH /profissionais/:id/ativo` |
 
 ---
 
