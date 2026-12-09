@@ -1,10 +1,11 @@
 # Código-fonte do projeto
 
 - `public/` — telas (HTML, CSS, JavaScript e imagens). Todas falam com a API pelo `assets/scripts/api.js`.
-- `api/` — servidor Node.js + Express e scripts do banco PostgreSQL (Supabase).
+- `backend/` — servidor Node.js + Express e scripts do banco PostgreSQL (Supabase).
+- `server.js` e `package.json` (raiz) — entrada usada pela Vercel para publicar o sistema.
 
-Para rodar o sistema, siga [`api/README.md`](api/README.md).
-O contrato das rotas e qual tela usa cada uma está em [`api/API.md`](api/API.md).
+Para rodar o sistema ou publicar na Vercel, siga [`backend/README.md`](backend/README.md).
+O contrato das rotas e qual tela usa cada uma está em [`backend/API.md`](backend/API.md).
 
 | Tela | O que faz |
 |---|---|

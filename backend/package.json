@@ -10,7 +10,7 @@
     "db:criar": "node scripts/run-sql.js db/schema.sql"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "dependencies": {
     "dotenv": "^16.4.5",

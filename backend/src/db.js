@@ -36,7 +36,9 @@ const connectionString = process.env.DATABASE_URL;
 const pool = new Pool({
   connectionString,
   ssl: configSsl(connectionString),
-  max: Number(process.env.DB_POOL_MAX || 10),
+  // Na Vercel cada instância da função tem o próprio pool: poucas conexões
+  // por instância para não estourar o limite do pooler do Supabase.
+  max: Number(process.env.DB_POOL_MAX || (process.env.VERCEL ? 3 : 10)),
 });
 
 // Evita derrubar o servidor se uma conexão ociosa cair (ex.: pooler reiniciou).

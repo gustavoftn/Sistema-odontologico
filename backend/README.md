@@ -1,7 +1,8 @@
 # API — como rodar o projeto
 
-Servidor em Node.js + Express com banco PostgreSQL no **Supabase**. O mesmo servidor
-entrega as telas (`public/`) e a API (`/api`), então basta um comando para usar o sistema.
+Servidor em Node.js + Express com banco PostgreSQL no **Supabase**. No computador, o
+mesmo servidor entrega as telas (`public/`) e a API (`/api`), então basta um comando
+para usar o sistema. Online, ele roda na **Vercel** (veja "Publicar na Vercel").
 
 A interface nunca fala direto com o Supabase: ela chama a nossa API, e só a API
 (com a senha do banco no `.env`) acessa as tabelas. As tabelas têm RLS ligado e
@@ -15,17 +16,17 @@ não ficam expostos pela API REST automática do Supabase.
 
 ## Passo a passo
 
-Na pasta `api`:
+Na **raiz** do repositório:
 
 ```bash
 # 1. Instalar as dependências (só na primeira vez)
 npm install
 
 # 2. Criar o arquivo de configuração
-cp .env.example .env          # no Windows (PowerShell): copy .env.example .env
+cp backend/.env.example backend/.env    # no Windows: copy backend\.env.example backend\.env
 ```
 
-Abra o `.env` e preencha:
+Abra o `backend/.env` e preencha:
 - `DATABASE_URL`: no painel do Supabase, clique em **Connect** → **Connection string** →
   **Session pooler**, copie a URL e troque `[YOUR-PASSWORD]` pela senha do banco
   (se esqueceu, redefina em *Project Settings → Database*);
@@ -64,18 +65,26 @@ Abra **http://localhost:3000**: vai aparecer a tela de login.
   para o cabeçalho `Authorization: Bearer <token>`. Também dá para colocar
   `AUTH_OBRIGATORIA=false` no `.env` enquanto testa (não deixe assim na entrega).
 
-## Colocar online (Render)
+## Publicar na Vercel
 
-O repositório já tem um `render.yaml` na raiz. No [Render](https://render.com):
+A raiz do repositório já está pronta para a Vercel: o `server.js` da raiz exporta o
+app Express (que vira uma função) e a pasta `public/` é servida pela CDN.
 
-1. *New → Blueprint*, conecte o GitHub e escolha este repositório.
-2. Preencha as variáveis pedidas: `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`
-   (os mesmos valores do `.env`).
-3. Ao terminar, o Render mostra o endereço (`https://….onrender.com`). Pronto.
+1. Em [vercel.com/new](https://vercel.com/new), importe este repositório do GitHub.
+   Deixe **Root Directory** na raiz e o *Framework Preset* em **Express** (vem detectado).
+2. Em **Environment Variables**, adicione:
+   - `DATABASE_URL`: no Supabase, *Connect → Connection string → **Transaction pooler***
+     (porta 6543), com a senha do banco. Na Vercel use o Transaction pooler, que é o
+     indicado para funções serverless;
+   - `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` (os mesmos do `.env`);
+   - `DB_TIMEZONE` = `America/Sao_Paulo`.
+3. Clique em **Deploy**. O endereço fica `https://<nome-do-projeto>.vercel.app`.
 
-No plano gratuito o servidor "dorme" depois de 15 min sem uso e o primeiro acesso
-seguinte demora uns 30–60 s para acordar. O projeto Supabase gratuito também pausa
+Cada push na branch `main` publica de novo sozinho. O projeto Supabase gratuito pausa
 depois de alguns dias sem uso; reative pelo painel do Supabase.
+
+> A pasta da API se chama `backend/` (e não `api/`) de propósito: na Vercel, uma pasta
+> `api/` na raiz vira funções separadas e bloquearia as rotas `/api` do Express.
 
 ## Horário
 
@@ -93,13 +102,13 @@ sem fuso (`2026-12-10 08:00:00`) e "agora" é calculado no fuso de `DB_TIMEZONE`
 | `relation "paciente" does not exist` | Rode `npm run db:criar` (ou o `banco_completo.sql` no SQL Editor). |
 | `EADDRINUSE :3000` | Outra coisa usa a porta 3000. Troque `PORT` no `.env`. |
 | `E-mail ou senha incorretos.` com a senha certa | O usuário não foi confirmado: no Supabase, crie-o com **Auto Confirm User** ou confirme o e-mail. |
-| `Login não configurado no servidor` | Faltam `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` no `.env` (ou nas variáveis do Render). |
+| `Login não configurado no servidor` | Faltam `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` no `.env` (ou nas Environment Variables da Vercel). |
 | A tela volta sempre para o login | A sessão expirou ou o usuário foi removido no Supabase. Entre de novo. |
 
 ## Estrutura
 
 ```
-api/
+backend/
 ├── db/
 │   ├── schema.sql        tabelas, restrições, gatilhos e segurança (segue o DER)
 │   ├── banco_completo.sql o mesmo schema, pronto para colar no SQL Editor do Supabase
