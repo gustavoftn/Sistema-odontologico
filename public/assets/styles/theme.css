@@ -179,6 +179,39 @@ body.login-page .brand-logo.lg .brand-mark{ width:56px; height:56px; border-radi
 body.login-page .brand-logo.lg .brand-line2{ font-size:26px; }
 body.login-page .forgot-password a{ color:var(--t-blue); }
 
+
+/* ════════ HISTÓRICO: inicial do usuário ════════ */
+.user-avatar{ background:var(--t-blue-50); color:var(--t-blue); border:1px solid var(--t-blue-100); }
+
+/* ════════ CELULAR E TABLET ════════
+   Menu compacto (só ícones); o botão ☰ abre o menu completo por cima. */
+@media (max-width:820px){
+  .sidebar,.sidebar.closed{
+    width:var(--sidebar-closed); min-width:var(--sidebar-closed);
+  }
+  .sidebar .sb-brand{ opacity:0; max-width:0; margin:0; }
+  .sidebar .nav-label{ opacity:0; max-width:0; }
+  .sidebar .sb-toggle{ margin-left:0; }
+  .sidebar.mobile-open{
+    position:fixed; left:0; top:0; bottom:0;
+    width:var(--sidebar-open); min-width:var(--sidebar-open);
+    box-shadow:0 0 0 100vmax rgba(30,41,51,.35);
+  }
+  .sidebar.mobile-open .sb-brand{ opacity:1; max-width:200px; }
+  .sidebar.mobile-open .nav-label{ opacity:1; max-width:175px; }
+  .sidebar.mobile-open .sb-toggle{ margin-left:auto; }
+  .main{ margin-left:0; }
+  .sidebar.mobile-open + .main{ margin-left:var(--sidebar-closed); }
+
+  .topbar{ padding:10px 14px; gap:8px; flex-wrap:wrap; height:auto; min-height:60px; }
+  #kpi-container{ grid-template-columns:1fr 1fr !important; gap:10px !important; }
+  .kpi-card{ padding:14px; }
+  .topbar-title{ font-size:18px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .topbar-actions .btn-primary,.topbar-actions .btn-outline{ padding:7px 10px; font-size:12.5px; white-space:nowrap; }
+  .content{ padding:16px !important; }
+  #greeting-text{ font-size:24px !important; }
+}
+
 @media (prefers-reduced-motion:reduce){
   *{ transition:none !important; animation:none !important; }
 }

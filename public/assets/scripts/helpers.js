@@ -9,7 +9,12 @@ function closeModal(id){ const m=document.getElementById(id); if(m) m.classList.
 function $v(id){ const e=document.getElementById(id); return e?e.value:'' }
 function $s(id,v){ const e=document.getElementById(id); if(e) e.value=v }
 function esc(s){ if(s===null||s===undefined)return''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;') }
-function toggleSidebar(){ const s=document.getElementById('sidebar'); if(s) s.classList.toggle('closed') }
+function toggleSidebar(){
+  const s=document.getElementById('sidebar'); if(!s) return;
+  // No celular o menu fica compacto (só ícones) e abre por cima do conteúdo.
+  if(window.matchMedia('(max-width: 820px)').matches) s.classList.toggle('mobile-open');
+  else s.classList.toggle('closed');
+}
 
 function toast(msg){
   const t=document.getElementById('toast');
