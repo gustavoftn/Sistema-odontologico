@@ -25,18 +25,26 @@ envia o token e trata erros. Exemplo: `await API.pacientes.listar({ busca: 'ana'
 | 401 | Sem login ou sessão expirada (o `api.js` volta para o login sozinho) |
 | 404 | Registro não existe |
 | 409 | Conflito com uma regra: CPF repetido, horário ocupado, status que não pode mudar |
-| 503 | MySQL fora do ar ou `.env` errado |
+| 503 | Banco (Supabase) fora do ar ou `DATABASE_URL` errada no `.env` |
 
 ---
 
 ## Sessão
 
+O login é feito pelo **Supabase Auth**: cada pessoa da clínica tem e-mail e senha
+próprios, criados no painel do Supabase (*Authentication → Users → Add user*).
+
 ### `POST /login`
-Recebe `{ "usuario": "clinica", "senha": "..." }`
-Devolve `{ "token": "…", "usuario": "clinica", "expiraEmHoras": 8 }`
+Recebe `{ "usuario": "email@clinica.com", "senha": "..." }`
+Devolve `{ "token": "…", "refresh_token": "…", "expira_em": 1765300000, "usuario": "Nome ou e-mail", "email": "…" }`
+O `token` vale cerca de 1 hora. O nome mostrado vem do campo `nome` dos metadados do usuário, se existir.
+
+### `POST /renovar`
+Recebe `{ "refresh_token": "…" }` e devolve uma sessão nova no mesmo formato do login.
+O `api.js` faz isso sozinho quando recebe `401`, então a pessoa não precisa logar de hora em hora.
 
 ### `POST /logout`
-Encerra o token atual. Devolve `204`.
+Encerra a sessão no Supabase. Devolve `204`.
 
 ### `GET /saude`
 Diz se a API e o banco estão no ar: `{ "api": "ok", "banco": "ok" }`.
@@ -73,6 +81,7 @@ Objeto paciente:
 |---|---|---|
 | `GET /profissionais` | query: `ativo` = `true` (padrão) / `false` / `todos` | `[{ id, nome, cro, ativo }]` |
 | `POST /profissionais` | `{ nome*, cro* }` | `201` profissional |
+| `PUT /profissionais/:id` | `{ nome*, cro* }` | profissional atualizado |
 | `PATCH /profissionais/:id/ativo` | `{ "ativo": false }` | profissional |
 
 ---
@@ -84,7 +93,7 @@ Objeto consulta:
 { "id": 5, "inicio": "2026-12-10 08:00:00", "fim": "2026-12-10 09:00:00",
   "status": "Confirmada", "motivo": "Retorno",
   "paciente": { "id": 1, "nome": "Ana Paula Ferreira", "cpf": "111.222.333-44", "telefone": "(31) 98888-1111" },
-  "profissional": { "id": 1, "nome": "Dra. Cláudia Alvarenga" },
+  "profissional": { "id": 1, "nome": "Dra. Ana Souza" },
   "total_evolucoes": 0 }
 ```
 
@@ -114,7 +123,7 @@ Objeto prontuário:
   "paciente": { "id": 1, "nome": "Ana Paula Ferreira", "cpf": "…", "data_nascimento": "…", "telefone": "…", "ativo": true },
   "evolucoes": [
     { "id": 2, "registrada_em": "2026-10-15 09:30:00", "descricao": "Profilaxia…",
-      "profissional": { "id": 1, "nome": "Dra. Cláudia Alvarenga", "cro": "CRO-MG 12345" },
+      "profissional": { "id": 1, "nome": "Dra. Ana Souza", "cro": "CRO-MG 12345" },
       "consulta": { "id": 2, "inicio": "2026-10-15 09:00:00", "motivo": "Profilaxia / Limpeza" } }
   ] }
 ```
@@ -134,7 +143,7 @@ mesmo paciente do prontuário. O profissional tem de estar ativo. A data do regi
 ## Relatórios
 
 Os dois relatórios recebem `de*` e `ate*` (AAAA-MM-DD) e, opcionalmente, `profissional_id`.
-O SQL de cada um, com o resultado esperado sobre os dados fictícios, está em
+O SQL de cada um, pronto para rodar no SQL Editor do Supabase, está em
 `db/relatorios.sql` (dá para rodar direto no Workbench).
 
 ### `GET /relatorios/consultas-por-periodo`
@@ -151,7 +160,7 @@ Só consultas `Realizada`, agrupadas por profissional e motivo.
 { "periodo": { "de": "2026-10-01", "ate": "2026-12-31" },
   "total_atendimentos": 3,
   "profissionais": [
-    { "profissional": { "id": 1, "nome": "Dra. Cláudia Alvarenga", "cro": "CRO-MG 12345" },
+    { "profissional": { "id": 1, "nome": "Dra. Ana Souza", "cro": "CRO-MG 12345" },
       "total_atendimentos": 2,
       "motivos": [ { "motivo": "Profilaxia / Limpeza", "atendimentos": 1, "pacientes": 1 } ] } ] }
 ```
@@ -162,12 +171,13 @@ Só consultas `Realizada`, agrupadas por profissional e motivo.
 
 | Tela | Responsável | Rotas |
 |---|---|---|
-| `login.html` | API (Pessoa 1) | `POST /login` |
+| `login.html` | API (Pessoa 1) | `POST /login` (e `POST /renovar` pelo `api.js`) |
 | `Dashboard.html` | — | `GET /pacientes`, `GET /consultas`, `GET /consultas/historico` |
 | `prontuario.html` | Pessoa 3 | pacientes (todas), `GET /pacientes/:id/prontuario`, `POST /prontuarios/:id/evolucoes`, `GET /profissionais`, `GET /consultas?paciente_id=` |
 | `Marcacao.html` | Pessoa 4 | `GET /consultas`, `POST /consultas`, `PATCH /consultas/:id/status`, `GET /pacientes?busca=`, `POST /pacientes`, `GET /profissionais` |
 | `Historico.html` | Pessoa 4 | `GET /consultas/historico`, `GET /pacientes/:id/prontuario` |
 | `Relatorios.html` | Pessoa 4 | `GET /relatorios/...` |
+| `Profissionais.html` | — | `GET /profissionais?ativo=todos`, `POST /profissionais`, `PUT /profissionais/:id`, `PATCH /profissionais/:id/ativo` |
 
 ---
 

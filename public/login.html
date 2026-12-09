@@ -125,7 +125,7 @@
 
         <form id="loginForm">
             <div class="login-field">
-                <input type="text" id="username" placeholder="Usuário" aria-label="Usuário" autocomplete="username" required>
+                <input type="email" id="username" placeholder="E-mail" aria-label="E-mail" autocomplete="username" required>
             </div>
             <div class="login-field">
                 <input type="password" id="password" placeholder="Senha" aria-label="Senha" autocomplete="current-password" required>
@@ -143,7 +143,7 @@
 
     <script src="assets/scripts/api.js"></script>
     <script>
-        // Login validado no servidor (POST /api/login). A senha não fica mais no código da página.
+        // Login validado pelo Supabase Auth através da API (POST /api/login). Cada pessoa usa o próprio e-mail.
         $(document).ready(function () {
             if (API.estaLogado()) { window.location.href = "Dashboard.html"; return; }
 
@@ -176,7 +176,7 @@
                 Swal.fire({
                     icon: "info",
                     title: "Recuperar senha",
-                    text: "A senha do sistema é definida pelo responsável técnico no servidor. Peça a ele para redefini-la.",
+                    text: "Peça ao responsável pelo sistema para redefinir sua senha (no painel do Supabase, em Authentication > Users).",
                     confirmButtonColor: "#632B5F"
                 });
             });
